@@ -60,6 +60,7 @@ body {
 
 html {
   scroll-behavior: smooth;
+  overflow-y: scroll; /* 스크롤 막대 자리를 늘 두어, 화면 폭이 바뀌며 흔들리지 않게 한다 */
 }
 
 /* Scrollbar */

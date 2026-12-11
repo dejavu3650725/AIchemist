@@ -36,7 +36,11 @@ function Intro({ elements, selectedNo, onPhase }) {
     setView({ w: window.innerWidth, h: window.innerHeight })
     setBoxes(first)
     onPhase('wall')
-    document.documentElement.style.overflow = 'hidden'
+    // 여는 장면 동안 화면이 밀리지 않게 굴림만 막는다. (스크롤 막대를 없애면 화면 폭이 달라져 좌우로 흔들린다.)
+    const hold0 = (e) => e.preventDefault()
+    window.addEventListener('wheel', hold0, { passive: false })
+    window.addEventListener('touchmove', hold0, { passive: false })
+    const release = () => { window.removeEventListener('wheel', hold0); window.removeEventListener('touchmove', hold0) }
 
     let over = false
     const timers = []
@@ -44,26 +48,26 @@ function Intro({ elements, selectedNo, onPhase }) {
       if (over) return
       over = true
       timers.forEach(clearTimeout)
-      document.documentElement.style.overflow = ''
+      release()
       setPhase('done')
       onPhase('done')
     }
     const turn = () => {
       if (over) return
       setPhase('turn')
-      timers.push(setTimeout(() => requestAnimationFrame(fly), 1420))
+      timers.push(setTimeout(() => requestAnimationFrame(fly), 980))
     }
     const fly = () => {
       if (over) return
       setBoxes(measure(cells)) // 글꼴이 들어온 뒤의 진짜 자리
       setPhase('fly')
       onPhase('fly')
-      timers.push(setTimeout(finish, 1760))
+      timers.push(setTimeout(finish, 1450))
     }
     // 글꼴이 들어와 자리가 정해진 뒤에 날린다 (너무 오래 기다리지는 않는다).
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
-    const hold = new Promise((resolve) => { timers.push(setTimeout(resolve, 2100)) })
-    const cap = new Promise((resolve) => { timers.push(setTimeout(resolve, 3000)) })
+    const hold = new Promise((resolve) => { timers.push(setTimeout(resolve, 1600)) })
+    const cap = new Promise((resolve) => { timers.push(setTimeout(resolve, 2400)) })
     Promise.race([Promise.all([ready, hold]), cap]).then(turn)
 
     window.addEventListener('pointerdown', finish)
@@ -72,7 +76,7 @@ function Intro({ elements, selectedNo, onPhase }) {
       window.removeEventListener('pointerdown', finish)
       window.removeEventListener('keydown', finish)
       timers.forEach(clearTimeout)
-      document.documentElement.style.overflow = ''
+      release()
     }
     // 처음 한 번만 실행한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
