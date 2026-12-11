@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { collection, getDocs, setDoc, deleteDoc, doc } from 'firebase/firestore'
 import { db } from './firebase'
 import initialApps from './data/apps.json'
@@ -6,7 +6,7 @@ import Header from './components/Header'
 import AppGrid from './components/AppGrid'
 import PeriodicTable from './components/PeriodicTable'
 import { FAMILIES } from './data/elements'
-import { buildElements } from './lib/elements'
+import { buildElements, layoutTable } from './lib/elements'
 import AdminModal from './components/AdminModal'
 import Footer from './components/Footer'
 import PolicyModal from './components/PolicyModal'
@@ -63,7 +63,6 @@ function App() {
     return inFamily && inSearch
   }
   const shownElements = elements.filter(matches)
-  const showNext = selectedCategory === '전체' && !query && elements.length % 2 === 1
 
   // Gemini 비서(Vercel 서버리스 함수) 호출용 뼈대 함수
   const askGemini = async (promptText) => {
@@ -119,44 +118,106 @@ function App() {
     }
   }
 
+  // 큰 제목을 화면 폭에 딱 맞춘다 (글꼴이 달라져도 넘치거나 모자라지 않게).
+  const titleRef = useRef(null)
+  useEffect(() => {
+    const h1 = titleRef.current
+    if (!h1) return undefined
+    const fit = () => {
+      const hero = h1.parentElement
+      const style = getComputedStyle(hero)
+      const room = hero.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      h1.style.fontSize = '100px'
+      let widest = 0
+      h1.querySelectorAll('.ln > span').forEach((line) => { widest = Math.max(widest, line.getBoundingClientRect().width) })
+      if (!widest) { h1.style.fontSize = ''; return }
+      const byWidth = (room / widest) * 100 * 0.985
+      const byHeight = window.innerWidth > 760 ? window.innerHeight * 0.27 : Infinity
+      h1.style.fontSize = `${Math.min(byWidth, byHeight).toFixed(1)}px`
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [])
+
+  // 구역 제목은 화면에 들어올 때 한 번 올라온다.
+  useEffect(() => {
+    const nodes = document.querySelectorAll('.rv')
+    if (!('IntersectionObserver' in window)) { nodes.forEach((n) => n.classList.add('is-in')); return undefined }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target) }
+      })
+    }, { rootMargin: '0px 0px -10% 0px' })
+    nodes.forEach((n) => io.observe(n))
+    return () => io.disconnect()
+  }, [])
+
+  const families = FAMILIES.length
+  const periods = layoutTable(elements).rows
+
   return (
     <div className="portal-container">
-      <Header
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        onOpenAdmin={openAddModal}
-      />
+      <Header onOpenAdmin={openAddModal} />
 
       <main>
         <section id="top" className="hero">
-          <div className="hero-copy">
-            <p className="hero-tag up">교사가 만든 웹앱 실험실</p>
-            <h1 className="up" style={{ animationDelay: '.1s' }}>
-              <span>수업을 바꾸는</span>
-              <span><em>원소</em>를 모읍니다</span>
-            </h1>
-            <p className="hero-lead up" style={{ animationDelay: '.22s' }}>
-              교실에서 필요해서 직접 만든 웹앱을 한 칸씩 채워 갑니다. 칸을 누르면 바로 열립니다.
+          <div className="meta">
+            <span>교사가 만든 웹앱 실험실</span>
+            <span className="num">원소 {elements.length} · 족 {families} · 주기 {periods}</span>
+            <span>서울고덕초등학교 금정민</span>
+          </div>
+
+          <h1 ref={titleRef}>
+            <span className="ln" style={{ '--d': '.15s' }}><span>수업을 바꾸는</span></span>
+            <span className="ln" style={{ '--d': '.3s' }}><span><span className="spec">원소</span>를 모읍니다</span></span>
+          </h1>
+
+          <div className="hrow">
+            <p className="tag fd" style={{ '--d': '.75s' }}>교실에서 필요해서 직접 만든 웹앱을<br />주기율표 한 칸씩 채워 갑니다.</p>
+            <p className="sub fd" style={{ '--d': '.9s' }}>
+              번호는 만든 순서, 세로줄은 쓰임입니다. 칸을 누르면 바로 열립니다.
+              <a href="#table">주기율표 보기 <i aria-hidden="true">↓</i></a>
             </p>
-            <div className="hero-cta up" style={{ animationDelay: '.34s' }}>
-              <a className="btn-main" href="#apps">원소 도감 보기</a>
-              <span className="hero-count"><b>{elements.length}</b>개의 원소</span>
+            <div className="strip fd" style={{ '--d': '1.05s' }} aria-hidden="true">
+              {elements.slice(0, 12).map((el) => (
+                <span key={el.no} style={{ background: el.bg, color: el.fg }}>
+                  <b style={el.symStyle}>{el.sym}</b>
+                </span>
+              ))}
             </div>
+          </div>
+        </section>
+
+        <div className="rest">
+        <section id="table" className="sec">
+          <div className="sec-head">
+            <h2 className="rv"><span>주기율표</span></h2>
+            <p className="rv fade">번호는 만든 순서입니다. 쓰임이 닮은 원소는 같은 족에 서고, 지나온 족으로 돌아가면 새 주기가 시작됩니다. 점선 칸은 다음 원소가 놓일 수 있는 자리입니다.</p>
           </div>
           <PeriodicTable elements={elements} isLit={matches} />
         </section>
 
-        <section id="apps" className="book">
-          <div className="book-head">
-            <h2>원소 도감</h2>
-            <p>번호는 만든 순서, 족은 쓰임입니다. 새 앱은 다음 번호를 받습니다.</p>
+        <section id="apps" className="sec">
+          <div className="sec-head">
+            <h2 className="rv"><span>원소 도감</span></h2>
+            <label className="find">
+              <span className="sr-only">앱 찾기</span>
+              <input
+                type="search"
+                placeholder="앱 이름이나 낱말로 찾기"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </label>
           </div>
-          <div className="chips">
+          <div className="tabs">
             {['전체', ...FAMILIES.map((f) => f.id)].map((label) => (
               <button
                 key={label}
                 type="button"
-                className={`chip${selectedCategory === label ? ' is-on' : ''}`}
+                className={`tab${selectedCategory === label ? ' is-on' : ''}`}
                 aria-pressed={selectedCategory === label}
                 onClick={() => setSelectedCategory(label)}
               >
@@ -166,23 +227,21 @@ function App() {
           </div>
           <AppGrid
             elements={shownElements}
-            nextNo={elements.length + 1}
-            showNext={showNext}
             onEditApp={openEditModal}
             onDeleteApp={handleDeleteApp}
           />
         </section>
 
         <section className="maker">
-          <div className="maker-in">
-            <div>
-              <p className="maker-label">만든 사람</p>
-              <p className="maker-name">금정민</p>
-              <p className="maker-role">서울고덕초등학교 교사 · 서울특별시교육청 교사 개발자</p>
-            </div>
-            <p className="maker-line">교실에서 겪은 불편에서 시작합니다.<br />만든 것은 누구나 쓰도록 나눕니다.</p>
+          <div className="meta">
+            <span>만든 사람</span>
+            <span>서울고덕초등학교 교사</span>
+            <span>서울특별시교육청 교사 개발자</span>
           </div>
+          <p className="maker-name rv"><span>금정민</span></p>
+          <p className="maker-line rv fade">교실에서 겪은 불편에서 시작합니다.<br />만든 것은 누구나 쓰도록 나눕니다.</p>
         </section>
+        </div>
       </main>
 
       {isAdminModalOpen && (

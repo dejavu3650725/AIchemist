@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap');
 
 :root {
   /* Brand & Accent (Lovable Style) */
@@ -31,9 +31,13 @@
   --shadow-focus: rgba(0, 0, 0, 0.1) 0px 4px 12px;
 
   /* Typography */
-  --font-family: 'Noto Sans KR', -apple-system, system-ui, sans-serif;
-  --font-latin: 'Space Grotesk', 'Noto Sans KR', sans-serif;
-  --ink: #1c1c1c;
+  --font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-latin: 'Space Grotesk', 'Pretendard Variable', sans-serif;
+  --ink: #141413;
+  --paper: #f7f4ed;
+  --line: rgba(20, 20, 19, 0.16);
+  --expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --pad: clamp(20px, 4vw, 64px);
   --spark: #FF7A59;
   --transition-speed: 0.2s;
 }

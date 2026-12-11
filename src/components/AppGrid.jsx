@@ -38,7 +38,7 @@ function ElementCard({ el, order, onEdit, onDelete }) {
       href={el.url}
       target="_blank"
       rel="noopener noreferrer"
-      style={{ background: el.bg, color: el.fg, transitionDelay: `${(order % 2) * 0.09}s` }}
+      style={{ transitionDelay: `${(order % 2) * 0.09}s` }}
     >
       {editable && (
         <div className="card-actions">
@@ -46,32 +46,24 @@ function ElementCard({ el, order, onEdit, onDelete }) {
           <button type="button" onClick={handleDelete} title="앱 삭제하기">삭제</button>
         </div>
       )}
-      <div className="card-img" style={{ background: el.bg }}>
+      <div className="card-img" style={{ background: el.bg, color: el.fg }}>
         {el.img
           ? <img src={el.img} alt={`${el.name} 사이트 대표 화면`} loading="lazy" />
           : <span className="card-img-sym" style={el.symStyle}>{el.sym}</span>}
       </div>
       <div className="card-body">
-        <span className="card-tile">
-          <span className="card-tile-no">{el.no}</span>
-          <span className="card-tile-sym" style={el.symStyle}>{el.sym}</span>
-        </span>
+        <span className="card-no num">{String(el.no).padStart(2, '0')}</span>
         <div className="card-text">
           <h3>{el.name}</h3>
           <p>{el.desc}</p>
         </div>
-        <span className="card-family">
-          {el.family}
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M7 17L17 7M9 7h8v8" />
-          </svg>
-        </span>
+        <span className="card-family">{el.family} <i aria-hidden="true">↗</i></span>
       </div>
     </a>
   )
 }
 
-function AppGrid({ elements, nextNo, showNext, onEditApp, onDeleteApp }) {
+function AppGrid({ elements, onEditApp, onDeleteApp }) {
   if (elements.length === 0) {
     return (
       <div className="empty-state">
@@ -85,13 +77,6 @@ function AppGrid({ elements, nextNo, showNext, onEditApp, onDeleteApp }) {
       {elements.map((el, i) => (
         <ElementCard key={el.source + el.no + el.name} el={el} order={i} onEdit={onEditApp} onDelete={onDeleteApp} />
       ))}
-      {showNext && (
-        <div className="card-next">
-          <span className="card-next-no">{nextNo}</span>
-          <span className="card-next-title">다음 원소의 자리</span>
-          <span>새 앱이 나오면 이 번호를 받습니다</span>
-        </div>
-      )}
     </div>
   )
 }
