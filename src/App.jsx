@@ -167,7 +167,7 @@ function App() {
           <h1 ref={titleRef} className="up" style={{ animationDelay: '.08s' }}>
             <span className="fit">
               <span className="ln">수업을 바꾸는</span>{' '}
-              <span className="ln"><em>원소</em>를 모읍니다</span>
+              <span className="ln"><em><span className="spec">원소</span></em>를 모읍니다</span>
             </span>
           </h1>
 
