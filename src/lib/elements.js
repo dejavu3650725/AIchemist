@@ -32,8 +32,12 @@ export const familyOf = (category) => {
 }
 
 // 코드에 적힌 원소 + Firestore에 새로 등록된 앱을 하나의 번호 줄로 합친다.
-export function buildElements(firestoreApps = []) {
-  const core = CORE_ELEMENTS.map((el) => ({ ...el, tags: [], source: 'core' }))
+export function buildElements(firestoreApps = [], liveSites = {}) {
+  // 각 사이트가 지금 내걸고 있는 대표 그림이 있으면 그것을 쓰고, 없으면 저장해 둔 그림을 쓴다.
+  const core = CORE_ELEMENTS.map((el) => {
+    const live = liveSites[el.hosts[0]]
+    return { ...el, img: (live && live.image) || el.img, imgLocal: el.img, tags: [], source: 'core' }
+  })
   const extras = firestoreApps
     .filter((app) => app && app.title && !isCore(app) && !isHidden(app))
     .sort((a, b) => createdAt(a) - createdAt(b) || a.title.localeCompare(b.title))
@@ -46,6 +50,7 @@ export function buildElements(firestoreApps = []) {
       desc: app.description || '',
       url: app.url,
       img: app.icon || '',
+      imgLocal: '',
       bg: '#ffffff',
       fg: '#1c1c1c',
       symStyle: { color: '#FF7A59' },

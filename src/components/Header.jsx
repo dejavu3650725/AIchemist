@@ -6,7 +6,7 @@ export const Bolt = ({ size = 22 }) => (
   </svg>
 )
 
-function Header({ onOpenAdmin }) {
+function Header() {
   // 어두운 첫 화면 위에서는 투명하게, 내려오면 종이색으로 바뀐다.
   const [onDark, setOnDark] = useState(true)
   useEffect(() => {
@@ -29,7 +29,6 @@ function Header({ onOpenAdmin }) {
       <nav>
         <a href="#table">주기율표</a>
         <a href="#apps">원소의 성질</a>
-        <button type="button" className="hd-add" onClick={onOpenAdmin} title="새 앱 등록하기">+ 새 앱 추가</button>
       </nav>
     </header>
   )

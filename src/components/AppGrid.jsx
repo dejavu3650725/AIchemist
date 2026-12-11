@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react'
+import { swapImage } from './PeriodicTable'
 
 // 화면에 들어올 때 한 번 떠오르게 한다.
 function useReveal() {
@@ -18,9 +19,9 @@ function useReveal() {
   return ref
 }
 
-function ElementCard({ el, order, onEdit, onDelete }) {
+function ElementCard({ el, order, canManage, onEdit, onDelete }) {
   const ref = useReveal()
-  const editable = el.source === 'db'
+  const editable = canManage && el.source === 'db'
 
   const handleDelete = (e) => {
     e.preventDefault()
@@ -48,22 +49,22 @@ function ElementCard({ el, order, onEdit, onDelete }) {
       )}
       <div className="card-img" style={{ background: el.bg, color: el.fg }}>
         {el.img
-          ? <img src={el.img} alt={`${el.name} 사이트 대표 화면`} loading="lazy" />
+          ? <img src={el.img} alt={`${el.name} 사이트 대표 화면`} loading="lazy" onError={(e) => swapImage(e, el)} />
           : <span className="card-img-sym" style={el.symStyle}>{el.sym}</span>}
       </div>
       <div className="card-body">
-        <span className="card-no num">{String(el.no).padStart(2, '0')}</span>
+        <span className="card-no"><span className="num">{String(el.no).padStart(2, '0')}</span> {el.family}</span>
         <div className="card-text">
           <h3>{el.name}</h3>
           <p>{el.desc}</p>
         </div>
-        <span className="card-family">{el.family} <i aria-hidden="true">↗</i></span>
+        <span className="card-family">열기 <i aria-hidden="true">↗</i></span>
       </div>
     </a>
   )
 }
 
-function AppGrid({ elements, onEditApp, onDeleteApp }) {
+function AppGrid({ elements, canManage, onEditApp, onDeleteApp }) {
   if (elements.length === 0) {
     return (
       <div className="empty-state">
@@ -75,7 +76,7 @@ function AppGrid({ elements, onEditApp, onDeleteApp }) {
   return (
     <div className="cards">
       {elements.map((el, i) => (
-        <ElementCard key={el.source + el.no + el.name} el={el} order={i} onEdit={onEditApp} onDelete={onDeleteApp} />
+        <ElementCard key={el.source + el.no + el.name} el={el} order={i} canManage={canManage} onEdit={onEditApp} onDelete={onDeleteApp} />
       ))}
     </div>
   )

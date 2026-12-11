@@ -5,8 +5,7 @@ import { FAMILIES } from '../data/elements'
 import { familyOf, autoSymbol } from '../lib/elements'
 import './AdminModal.css'
 
-function AdminModal({ editingApp, onClose, onAdd, onEdit }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+function AdminModal({ editingApp, isAuthenticated, onAuthenticated, onClose, onAdd, onEdit }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   
@@ -44,7 +43,7 @@ function AdminModal({ editingApp, onClose, onAdd, onEdit }) {
     try {
       const result = await signInWithPopup(auth, googleProvider)
       // 로그인 성공 시 구글 사용자 정보를 이용할 수도 있지만, 일단은 인증 성공 처리만 합니다.
-      setIsAuthenticated(true)
+      onAuthenticated()
       setError('')
     } catch (error) {
       console.error("구글 로그인 에러:", error)

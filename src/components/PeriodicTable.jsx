@@ -2,6 +2,12 @@ import React, { useEffect, useRef } from 'react'
 import { FAMILIES } from '../data/elements'
 import { layoutTable } from '../lib/elements'
 
+// 사이트에서 읽어 온 그림이 열리지 않으면 저장해 둔 그림으로 바꾼다.
+export const swapImage = (e, el) => {
+  const img = e.currentTarget
+  if (el.imgLocal && !img.dataset.swapped) { img.dataset.swapped = '1'; img.src = el.imgLocal } else { img.style.display = 'none' }
+}
+
 // 주기율표. 번호 = 만든 순서, 세로줄 = 족(쓰임), 가로줄 = 주기.
 function PeriodicTable({ elements, isLit }) {
   const root = useRef(null)
@@ -41,13 +47,13 @@ function PeriodicTable({ elements, isLit }) {
             aria-label={`${el.no}번 ${el.name}, ${c + 1}족 ${el.family}, ${r + 1}주기`}
             style={{ background: el.bg, color: el.fg, '--i': el.no - 1 }}
           >
-            {el.img && <img src={el.img} alt="" loading="lazy" />}
+            {el.img && <img src={el.img} alt="" loading="lazy" onError={(e) => swapImage(e, el)} />}
             <span className="pt-top">
               <span className="pt-no num">{el.no}</span>
               <span className="pt-made num">{el.made || ''}</span>
             </span>
             <span className="pt-sym" style={el.symStyle}>{el.sym}</span>
-            <span className="pt-name">{el.name}</span>
+            <span className="pt-name">{el.short}</span>
           </a>,
         )
       } else if (isOpen(r, c)) {

@@ -19,6 +19,18 @@ function App() {
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false)
   const [editingApp, setEditingApp] = useState(null)
   const [activePolicy, setActivePolicy] = useState(null) // 'terms' | 'privacy' | null
+  const [isAdmin, setIsAdmin] = useState(false) // 이번 방문에서 구글 로그인을 마쳤는지
+  const [liveSites, setLiveSites] = useState({})
+
+  // 각 사이트가 지금 내걸고 있는 대표 그림을 읽어 온다 (실패하면 저장해 둔 그림 그대로).
+  useEffect(() => {
+    let alive = true
+    fetch('/api/site-meta')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => { if (alive && data && data.sites) setLiveSites(data.sites) })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [])
 
   // Load apps from Firestore on mount
   useEffect(() => {
@@ -53,7 +65,7 @@ function App() {
   }, [])
 
   // 코드에 적힌 원소와 Firestore에 등록된 앱을 한 줄의 번호로 합친다
-  const elements = useMemo(() => buildElements(apps), [apps])
+  const elements = useMemo(() => buildElements(apps, liveSites), [apps, liveSites])
 
   const query = searchQuery.trim().toLowerCase()
   const matches = (el) => {
@@ -159,7 +171,7 @@ function App() {
 
   return (
     <div className="portal-container">
-      <Header onOpenAdmin={openAddModal} />
+      <Header />
 
       <main>
         <section id="top" className="hero">
@@ -177,14 +189,22 @@ function App() {
           <div className="hrow">
             <p className="tag fd" style={{ '--d': '.75s' }}>교실에서 필요해서 직접 만든 웹앱을<br />주기율표 한 칸씩 채워 갑니다.</p>
             <p className="sub fd" style={{ '--d': '.9s' }}>
-              번호는 만든 순서, 세로줄은 쓰임입니다. 칸을 누르면 바로 열립니다.
+              칸을 누르면 그 앱이 바로 열립니다.
               <a href="#table">주기율표 보기 <i aria-hidden="true">↓</i></a>
             </p>
-            <div className="strip fd" style={{ '--d': '1.05s' }} aria-hidden="true">
+            <div className="strip fd" style={{ '--d': '1.05s' }}>
               {elements.slice(0, 12).map((el) => (
-                <span key={el.no} style={{ background: el.bg, color: el.fg }}>
+                <a
+                  key={el.no}
+                  href={el.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={el.name}
+                  aria-label={`${el.name} 열기`}
+                  style={{ background: el.bg, color: el.fg }}
+                >
                   <b style={el.symStyle}>{el.sym}</b>
-                </span>
+                </a>
               ))}
             </div>
           </div>
@@ -227,6 +247,7 @@ function App() {
           </div>
           <AppGrid
             elements={shownElements}
+            canManage={isAdmin}
             onEditApp={openEditModal}
             onDeleteApp={handleDeleteApp}
           />
@@ -247,6 +268,8 @@ function App() {
       {isAdminModalOpen && (
         <AdminModal 
           editingApp={editingApp}
+          isAuthenticated={isAdmin}
+          onAuthenticated={() => setIsAdmin(true)}
           onClose={() => setIsAdminModalOpen(false)} 
           onAdd={handleAddApp} 
           onEdit={handleEditApp}
@@ -260,7 +283,7 @@ function App() {
         />
       )}
 
-      <Footer onOpenPolicy={(type) => setActivePolicy(type)} />
+      <Footer onOpenPolicy={(type) => setActivePolicy(type)} onOpenAdmin={openAddModal} isAdmin={isAdmin} />
     </div>
   )
 }
