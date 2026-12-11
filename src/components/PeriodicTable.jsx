@@ -1,31 +1,10 @@
-import React, { useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { FAMILIES } from '../data/elements'
 import { layoutTable } from '../lib/elements'
-
-// 원소가 떨어지는 시각(초). 여는 번개가 지나간 뒤 번호 순서대로 툭툭 놓인다.
-export const dropDelay = (no) => 1.45 + (no - 1) * 0.17
 
 // 첫 화면의 주기율표. 번호 = 만든 순서, 세로줄 = 족(쓰임), 가로줄 = 주기.
 function PeriodicTable({ elements, isLit }) {
   const [focus, setFocus] = useState(null)
-  const stage = useRef(null)
-
-  // 마우스를 따라 표가 살짝 기운다 (마우스가 있는 기기에서만).
-  const tilt = (e) => {
-    const node = stage.current
-    if (!node || e.pointerType !== 'mouse') return
-    const box = node.getBoundingClientRect()
-    const x = (e.clientX - box.left) / box.width - 0.5
-    const y = (e.clientY - box.top) / box.height - 0.5
-    node.style.setProperty('--ry', `${(x * 9).toFixed(2)}deg`)
-    node.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`)
-  }
-  const level = () => {
-    const node = stage.current
-    if (!node) return
-    node.style.setProperty('--ry', '0deg')
-    node.style.setProperty('--rx', '0deg')
-  }
   const { placed, rows, lastCol } = layoutTable(elements)
   const nextNo = elements.length + 1
 
@@ -49,7 +28,7 @@ function PeriodicTable({ elements, isLit }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${el.no}번 ${el.name}, ${c + 1}족 ${el.family}, ${r + 1}주기`}
-            style={{ background: el.bg, color: el.fg, '--d': `${dropDelay(el.no)}s` }}
+            style={{ background: el.bg, color: el.fg, animationDelay: `${0.45 + (el.no - 1) * 0.14}s, 2.4s` }}
             onMouseEnter={() => setFocus(el.no)}
             onMouseLeave={() => setFocus(null)}
             onFocus={() => setFocus(el.no)}
@@ -69,8 +48,7 @@ function PeriodicTable({ elements, isLit }) {
   }
 
   return (
-    <div className="pt" onPointerMove={tilt} onPointerLeave={level}>
-      <div className="pt-stage" ref={stage}>
+    <div className="pt">
       <svg className="pt-bolt" viewBox="0 0 560 56" aria-hidden="true">
         <path d="M6 36 L170 36 L198 8 L240 50 L276 22 L300 36 L554 36" fill="none" stroke="#FF7A59" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="520" />
       </svg>
@@ -87,7 +65,6 @@ function PeriodicTable({ elements, isLit }) {
       </div>
 
       <div className="pt-grid">{grid}</div>
-      </div>
 
       <div className="pt-read" aria-live="polite">
         {focused ? (
