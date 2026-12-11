@@ -256,11 +256,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .row { grid-template-columns: 1fr; }
   .row:nth-child(even) .row-img { order: 0; }
   .hd-note span:first-child { display: none; }
-  .lang-en .hd-note span:nth-child(2) { display: none; }
 }
 @media (max-width: 640px) {
   .hd-note { font-size: 12.5px; gap: 12px; }
-  .hd-note span:nth-child(3) { display: none; }
+  .hd-note span:nth-child(2) { display: none; }
   .lang-en .pt-hint { display: none; }
   .lang-en .pt-grid { grid-template-columns: 22px repeat(4, minmax(0, 1fr)); }
   .lang-en .pt-key { margin-left: 0; }
