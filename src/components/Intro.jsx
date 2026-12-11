@@ -83,7 +83,7 @@ function Intro({ elements, onPhase }) {
     const box = boxes[key]
     if (!box) return { display: 'none' }
     const base = { left: box.left, top: box.top, width: box.width, height: box.height, '--i': i }
-    if (phase === 'fly') return { ...base, transform: 'none', clipPath: 'inset(-14px)' }
+    if (phase === 'fly') return { ...base, transform: 'none', clipPath: 'inset(-4px -4px -12px -4px)' }
     const cover = Math.max(gw / box.width, gh / box.height) * 1.012
     const dx = (i % cols) * gw + gw / 2 - (box.left + box.width / 2)
     const dy = Math.floor(i / cols) * gh + gh / 2 - (box.top + box.height / 2)
@@ -97,14 +97,14 @@ function Intro({ elements, onPhase }) {
   return (
     <div className={`intro is-${phase}`} aria-hidden="true">
       {cells.map((el, i) => (
-        <div key={el.no} className="intro-tile" style={{ background: el.bg, color: el.fg, ...styleFor(el.no, i) }}>
+        <div key={el.no} className="intro-tile" style={{ '--bg': el.bg, color: el.fg, ...styleFor(el.no, i) }}>
           <span className="pt-no">{el.no}</span>
           <span className="pt-sym" style={el.symStyle}>{el.sym}</span>
           <span className="pt-name">{el.short}</span>
         </div>
       ))}
       <div className="intro-tile intro-logo" style={styleFor('logo', 7)}>
-        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-2 8 11-14h-8l2-8z" fill="#FF7A59" stroke="#1c1c1c" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-2 8 11-14h-8l2-8z" fill="#FF5A2B" /></svg>
       </div>
       {phase !== 'fly' && cells.map((el, i) => (
         <div key={`pain${el.no}`} className="intro-pain" style={cellFor(i)}>

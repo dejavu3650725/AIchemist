@@ -163,7 +163,6 @@ function App() {
 
       <main id="top">
         <section className="hero">
-          <p className="hero-tag up">교사가 만든 웹앱 실험실</p>
           <h1 ref={titleRef} className="up" style={{ animationDelay: '.08s' }}>
             <span className="fit">
               <span className="ln">수업을 바꾸는</span>{' '}
@@ -199,7 +198,7 @@ function App() {
             <div>
               <p className="maker-label">만든 사람</p>
               <p className="maker-name">금정민</p>
-              <p className="maker-role">서울고덕초등학교 교사 · 서울특별시교육청 교사 개발자</p>
+              <p className="maker-role">서울고덕초등학교 교사<br />서울특별시교육청 교사 개발자</p>
             </div>
             <p className="maker-line">교실에서 겪은 불편에서 시작합니다.<br />만든 것은 누구나 쓰도록 나눕니다.</p>
           </div>

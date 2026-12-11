@@ -36,7 +36,7 @@ function PeriodicTable({ elements, selectedNo, onSelect }) {
             aria-pressed={on}
             data-no={el.no}
             aria-label={`${el.no}번 ${el.name}, ${c + 1}족 ${el.family}, ${r + 1}주기`}
-            style={{ background: el.bg, color: el.fg, '--d': `${0.35 + (el.no - 1) * 0.11}s` }}
+            style={{ '--bg': el.bg, color: el.fg, '--d': `${0.3 + (el.no - 1) * 0.09}s` }}
             onClick={() => onSelect(el.no)}
           >
             <span className="pt-no">{el.no}</span>

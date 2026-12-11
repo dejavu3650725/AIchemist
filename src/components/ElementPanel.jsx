@@ -22,7 +22,7 @@ function ElementPanel({ el, period, isNewest, canManage, onEdit, onDelete }) {
         </div>
         <div className="panel-body">
           <div className="panel-head">
-            <span className="panel-tile" style={{ background: el.bg, color: el.fg }}>
+            <span className="panel-tile" style={{ '--bg': el.bg, color: el.fg }}>
               <span className="panel-tile-no">{el.no}</span>
               <span className="panel-tile-sym" style={el.symStyle}>{el.sym}</span>
             </span>

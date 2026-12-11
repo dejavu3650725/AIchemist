@@ -32,7 +32,7 @@ function Row({ el, period }) {
       </a>
       <div className="row-text">
         <div className="panel-head">
-          <span className="panel-tile" style={{ background: el.bg, color: el.fg }}>
+          <span className="panel-tile" style={{ '--bg': el.bg, color: el.fg }}>
             <span className="panel-tile-no">{el.no}</span>
             <span className="panel-tile-sym" style={el.symStyle}>{el.sym}</span>
           </span>
