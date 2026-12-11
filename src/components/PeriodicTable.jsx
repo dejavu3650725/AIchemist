@@ -20,6 +20,23 @@ function PeriodicTable({ elements, selectedNo, onSelect, bonded = [] }) {
   // 다음 원소가 놓일 수 있는 칸: 같은 줄의 오른쪽, 또는 새 주기의 왼쪽부터.
   const isOpen = (r, c) => (r === rows - 1 && c > lastCol) || (r === rows && c <= lastCol)
   const showRows = lastCol >= 0 ? rows + 1 : 1
+
+  // 화살표 글쇠로 표 안을 옮겨 다닌다: 그 방향으로 가장 가까운 원소로 간다.
+  const onKeys = (e) => {
+    const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key]
+    if (!step || !selected) return
+    const [dr, dc] = step
+    const ahead = placed.filter((p) => (dr ? Math.sign(p.row - selected.row) === dr : Math.sign(p.col - selected.col) === dc))
+    if (ahead.length === 0) return
+    const dist = (p) => (dr
+      ? Math.abs(p.row - selected.row) * 10 + Math.abs(p.col - selected.col)
+      : Math.abs(p.col - selected.col) * 10 + Math.abs(p.row - selected.row))
+    const next = ahead.sort((a, b) => dist(a) - dist(b))[0]
+    e.preventDefault()
+    onSelect(next.el.no)
+    const node = e.currentTarget.querySelector(`[data-no="${next.el.no}"]`)
+    if (node) node.focus()
+  }
   // 멘델레예프는 빈칸의 원소를 같은 족 바로 위 원소에 '에카-'를 붙여 불렀다.
   const ekaFor = (c) => {
     const above = placed.filter((p) => p.col === c).pop()
@@ -71,7 +88,7 @@ function PeriodicTable({ elements, selectedNo, onSelect, bonded = [] }) {
           </div>
         ))}
       </div>
-      <div className="pt-grid">{grid}</div>
+      <div className="pt-grid" onKeyDown={onKeys}>{grid}</div>
       <div className="pt-key">
         {elements[0] && (
           <div className="key" aria-hidden="true">

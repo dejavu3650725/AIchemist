@@ -16,6 +16,7 @@ function Header({ count, onSwitchLang }) {
       </a>
       <span className="hd-note">
         <span>{L.lab}</span>
+        <a href="#apps">{L.props} <i aria-hidden="true">↓</i></a>
         <span>{L.count} <b>{count}</b></span>
         <button type="button" className="hd-lang" onClick={onSwitchLang} aria-label={L.switchLabel}>{L.switchTo}</button>
       </span>

@@ -75,12 +75,25 @@ function App() {
 
   // 고른 원소. 처음에는 가장 최근에 만든 원소를 펼쳐 둔다.
   const [pickedNo, setPickedNo] = useState(null)
+  // 주소 끝의 기호(#Ds)로 들어오면 그 원소를 펼친다. 원소를 고르면 주소도 따라 바뀌어 그대로 공유할 수 있다.
+  useEffect(() => {
+    const fromHash = () => {
+      const sym = decodeURIComponent(window.location.hash.slice(1)).toLowerCase()
+      const hit = sym && elements.find((el) => el.sym.toLowerCase() === sym)
+      if (hit) setPickedNo(hit.no)
+    }
+    fromHash()
+    window.addEventListener('hashchange', fromHash)
+    return () => window.removeEventListener('hashchange', fromHash)
+  }, [elements])
   const newestNo = elements.length ? elements[elements.length - 1].no : null
   const selectedNo = elements.some((el) => el.no === pickedNo) ? pickedNo : newestNo
   const selected = table.placed.find((p) => p.el.no === selectedNo)
   const panelRef = useRef(null)
   const pick = (no) => {
     setPickedNo(no)
+    const el = elements.find((x) => x.no === no)
+    if (el && window.history && window.history.replaceState) window.history.replaceState(null, '', `#${el.sym}`)
     // 좁은 화면에서는 성질 칸이 표 아래에 있으므로 그리로 내려간다.
     const node = panelRef.current
     if (node && window.innerWidth <= 900) {
@@ -184,7 +197,7 @@ function App() {
                 period={selected ? selected.row + 1 : 0}
                 isNewest={pickedNo === null}
                 partners={selected && selected.el.bond ? elements.filter((x) => selected.el.bond.with.includes(x.sym)) : []}
-                onSelect={setPickedNo}
+                onSelect={pick}
                 canManage={isAdmin}
                 onEdit={openEditModal}
                 onDelete={handleDeleteApp}
