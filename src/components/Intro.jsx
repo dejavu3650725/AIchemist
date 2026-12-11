@@ -5,7 +5,12 @@ const measure = (cells) => {
   const boxes = {}
   cells.forEach((el) => {
     const node = document.querySelector(`.pt .pt-el[data-no="${el.no}"]`)
-    if (node) boxes[el.no] = node.getBoundingClientRect()
+    if (node) {
+      const r = node.getBoundingClientRect()
+      const size = (q) => { const c = node.querySelector(q); return c ? getComputedStyle(c).fontSize : undefined }
+      // 진짜 칸과 글자 크기·여백까지 똑같이 맞춰야 바꿔 설 때 티가 나지 않는다.
+      boxes[el.no] = { left: r.left, top: r.top, width: r.width, height: r.height, pad: getComputedStyle(node).padding, fNo: size('.pt-no'), fSym: size('.pt-sym'), fName: size('.pt-name') }
+    }
   })
   const logo = document.querySelector('.logo-ai')
   if (logo) boxes.logo = logo.getBoundingClientRect()
@@ -15,7 +20,7 @@ const measure = (cells) => {
 // 들어오자마자: 교실의 불편 일곱 가지가 화면에 놓이고, 하나씩 걷히면 그 불편에서 나온 원소가 드러난다.
 // 그 원소들이 주기율표의 제자리로 날아가 앉는다. (불편 → 원소, 이 사이트가 하는 일 그대로)
 // 화면을 누르거나 아무 글쇠나 누르면 바로 끝난다.
-function Intro({ elements, onPhase }) {
+function Intro({ elements, selectedNo, onPhase }) {
   const L = useL()
   const [phase, setPhase] = useState('ask') // ask(불편) → turn(원소로 바뀜) → fly(제자리로) → done
   const [boxes, setBoxes] = useState(null)
@@ -46,14 +51,14 @@ function Intro({ elements, onPhase }) {
     const turn = () => {
       if (over) return
       setPhase('turn')
-      timers.push(setTimeout(() => requestAnimationFrame(fly), 1150))
+      timers.push(setTimeout(() => requestAnimationFrame(fly), 1420))
     }
     const fly = () => {
       if (over) return
       setBoxes(measure(cells)) // 글꼴이 들어온 뒤의 진짜 자리
       setPhase('fly')
       onPhase('fly')
-      timers.push(setTimeout(finish, 1400))
+      timers.push(setTimeout(finish, 1760))
     }
     // 글꼴이 들어와 자리가 정해진 뒤에 날린다 (너무 오래 기다리지는 않는다).
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
@@ -84,7 +89,7 @@ function Intro({ elements, onPhase }) {
   const styleFor = (key, i) => {
     const box = boxes[key]
     if (!box) return { display: 'none' }
-    const base = { left: box.left, top: box.top, width: box.width, height: box.height, '--i': i }
+    const base = { left: box.left, top: box.top, width: box.width, height: box.height, padding: box.pad, '--i': i }
     if (phase === 'fly') return { ...base, transform: 'none', clipPath: 'inset(-4px -4px -12px -4px)' }
     const cover = Math.max(gw / box.width, gh / box.height) * 1.012
     const dx = (i % cols) * gw + gw / 2 - (box.left + box.width / 2)
@@ -99,10 +104,10 @@ function Intro({ elements, onPhase }) {
   return (
     <div className={`intro is-${phase}`} aria-hidden="true">
       {cells.map((el, i) => (
-        <div key={el.no} className="intro-tile" style={{ '--bg': el.bg, color: el.fg, ...styleFor(el.no, i) }}>
-          <span className="pt-no">{el.no}</span>
-          <span className="pt-sym" style={el.symStyle}>{el.sym}</span>
-          <span className="pt-name">{el.short}</span>
+        <div key={el.no} className={`intro-tile${el.no === selectedNo ? ' is-on' : ''}`} style={{ '--bg': el.bg, color: el.fg, ...styleFor(el.no, i) }}>
+          <span className="pt-no" style={{ fontSize: boxes[el.no] && boxes[el.no].fNo }}>{el.no}</span>
+          <span className="pt-sym" style={{ ...el.symStyle, fontSize: boxes[el.no] && boxes[el.no].fSym }}>{el.sym}</span>
+          <span className="pt-name" style={{ fontSize: boxes[el.no] && boxes[el.no].fName }}>{el.short}</span>
         </div>
       ))}
       <div className="intro-tile intro-logo" style={styleFor('logo', 7)}>

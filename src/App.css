@@ -13,8 +13,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   100% { opacity: 1; transform: none; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-@keyframes swap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes spectrum { to { background-position: -2em 0; } }
+@keyframes swap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes spectrum { to { transform: translateX(-2em); } }
 .up { animation: rise 0.7s var(--expo) both; }
 
 /* 블록: 바탕색에서 옆면 색을 뽑아 두께를 만든다 */
@@ -34,15 +34,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   padding: 10px 12px; background: var(--bg); border-radius: 0; box-shadow: 0 0 0 transparent;
   will-change: transform, clip-path;
 }
+.intro.is-fly .intro-tile.is-on { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bg) 80%, #000), 0 2px 0 var(--side); }
 .intro.is-fly .intro-tile {
   border-radius: 12px;
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bg) 80%, #000), 0 6px 0 var(--side);
-  transition: transform 0.9s cubic-bezier(0.7, 0, 0.15, 1), clip-path 0.9s cubic-bezier(0.7, 0, 0.15, 1), opacity 0.2s linear, background 0.5s, border-radius 0.6s, box-shadow 0.4s;
-  transition-delay: calc(var(--i) * 55ms), calc(var(--i) * 55ms), 1.18s, 0s, 0.3s, 0.6s;
+  transition: transform 1s cubic-bezier(0.65, 0, 0.18, 1), clip-path 1s cubic-bezier(0.65, 0, 0.18, 1), opacity 0.26s ease-out, background 0.5s, border-radius 0.7s, box-shadow 0.45s;
+  transition-delay: calc(var(--i) * 60ms), calc(var(--i) * 60ms), 1.46s, 0s, 0.3s, 0.7s;
   opacity: 0;
 }
 .intro-logo { --bg: var(--ink); padding: 0; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
-.intro-logo span { scale: 0.42; transition: scale 0.9s cubic-bezier(0.7, 0, 0.15, 1); }
+.intro-logo span { scale: 0.42; transition: scale 1s cubic-bezier(0.65, 0, 0.18, 1); }
 .intro.is-fly .intro-logo { border-radius: 6px; box-shadow: 0 3px 0 #555552; }
 .intro.is-fly .intro-logo span { scale: 1; }
 @keyframes pain-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -53,7 +54,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   background: var(--paper); color: var(--ink);
   border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
   clip-path: inset(0);
-  transition: clip-path 0.6s cubic-bezier(0.7, 0, 0.15, 1); transition-delay: calc(var(--i) * 75ms);
+  transition: clip-path 0.7s cubic-bezier(0.65, 0, 0.18, 1); transition-delay: calc(var(--i) * 70ms);
 }
 .intro-pain > span { animation: pain-in 0.5s ease-out both; animation-delay: calc(var(--i) * 90ms + 0.1s); }
 .intro-pain-label { font-size: 13px; font-weight: 600; color: var(--mute); }
@@ -64,7 +65,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* 벽이 서 있는 동안 본문은 기다리고, 날아가는 동안 진짜 칸은 숨어 있다가 바꿔 선다 */
 .intro-wall .up, .intro-wall .panel-card { animation-play-state: paused; }
 .intro-wall .pt .pt-el { animation: none; opacity: 0; }
-.intro-fly .pt .pt-el { animation: none; opacity: 1; transition: opacity 0.2s 1.12s; }
+.intro-fly .pt .pt-el { animation: none; opacity: 1; transition: opacity 0s 1.42s; }
 .intro-done .pt .pt-el { animation: none; }
 @media (max-width: 640px) { .intro-tile { padding: 7px 8px; } }
 
@@ -89,20 +90,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hero h1 em {
   display: inline-block; font-style: normal;
   margin: 0 0.06em 0 0.02em; padding: 0 0.14em 0.02em; line-height: 1.12;
-  background: var(--ink); border-radius: 0.13em;
+  position: relative; overflow: hidden; isolation: isolate; color: #fff;
+  background: #000; border-radius: 0.13em;
   box-shadow: 0 0.07em 0 #555552;
   transform: translateY(-0.035em);
 }
-/* "원소" 두 글자에는 일곱 원소의 색이 흐른다 */
-.spec {
-  background-image: linear-gradient(90deg,
-    #FFD43B 0 13%, #E5432D 13% 20%, #2F6BE0 20% 27%, #8ad000 27% 41%,
-    #FF6FA3 41% 55%, #C9B6FF 55% 69%, #FF4A1C 69% 83%, #FFD23F 83% 100%);
-  background-size: 2em 100%; background-repeat: repeat-x;
-  -webkit-background-clip: text; background-clip: text;
-  color: transparent; -webkit-text-fill-color: transparent;
-  animation: spectrum 14s linear infinite;
+/* "원소" 두 글자에는 일곱 원소의 색이 흐른다. 흰 글자 위에 색 판을 곱해 얹고, 그 판만 옆으로 민다. */
+.hero h1 em::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% + 2em);
+  background: repeating-linear-gradient(90deg,
+    #FFD43B 0 0.26em, #E5432D 0.26em 0.4em, #2F6BE0 0.4em 0.54em, #8ad000 0.54em 0.82em,
+    #FF6FA3 0.82em 1.1em, #C9B6FF 1.1em 1.38em, #FF4A1C 1.38em 1.66em, #FFD23F 1.66em 2em);
+  mix-blend-mode: multiply; pointer-events: none;
+  animation: spectrum 14s linear infinite; will-change: transform;
 }
+.spec { position: relative; }
 .lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: clamp(28px, 4.4vw, 68px); align-items: start; margin-top: clamp(16px, 2.6vh, 30px); }
 
 /* ── 주기율표 ─────────────────────────── */
@@ -123,11 +125,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bg) 80%, #000), 0 6px 0 var(--side);
   container-type: inline-size;
   animation: drop 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0s);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.18s cubic-bezier(0.3, 0.7, 0.2, 1), box-shadow 0.18s cubic-bezier(0.3, 0.7, 0.2, 1), outline-color 0.2s;
+  outline: 2px solid transparent; outline-offset: 4px;
 }
 .pt-el:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bg) 80%, #000), 0 8px 0 var(--side); }
 .pt-el:active, .pt-el.is-on { transform: translateY(4px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bg) 80%, #000), 0 2px 0 var(--side); }
-.pt-el.is-on { outline: 2px solid var(--ink); outline-offset: 4px; }
+.pt-el.is-on { outline-color: var(--ink); }
 .pt-no { font-weight: 700; font-size: min(13px, 16cqw); line-height: 1; font-variant-numeric: tabular-nums; }
 .pt-sym { font-weight: 800; font-size: min(60px, 56cqw); line-height: 1; letter-spacing: -0.055em; }
 .pt-name { max-width: 100%; font-size: min(13.5px, 15cqw); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -158,7 +161,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* ── 고른 원소 ─────────────────────────── */
 .lab-side { scroll-margin-top: 12px; }
 .panel-label { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1.5px solid var(--ink); font-size: 13px; font-weight: 700; }
-.panel-card { animation: swap 0.4s var(--expo) both; }
+.panel-card { animation: swap 0.5s var(--expo) both; }
+@keyframes img-in { from { opacity: 0; } to { opacity: 1; } }
+.panel-img img { animation: img-in 0.35s ease-out both; }
 .panel-img { display: flex; align-items: center; justify-content: center; aspect-ratio: 1200 / 630; overflow: hidden; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
 .panel-img img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
 .panel-img-sym { font-weight: 800; font-size: clamp(90px, 12vw, 170px); line-height: 1; letter-spacing: -0.06em; }
@@ -320,6 +325,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .up, .pt-el, .panel-card, .spec, .atom-shell { animation: none !important; }
+  .up, .pt-el, .panel-card, .hero h1 em::after, .atom-shell, .panel-img img { animation: none !important; }
   .row { opacity: 1; transform: none; transition: none; }
 }

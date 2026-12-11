@@ -90,6 +90,12 @@ function App() {
   const selectedNo = elements.some((el) => el.no === pickedNo) ? pickedNo : newestNo
   const selected = table.placed.find((p) => p.el.no === selectedNo)
   const panelRef = useRef(null)
+  // 원소를 바꿀 때 그림이 뚝 끊기지 않도록, 한가할 때 일곱 그림을 미리 받아 둔다.
+  useEffect(() => {
+    const load = () => elements.forEach((el) => { if (el.img) { const img = new Image(); img.src = el.img } })
+    const id = window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 4000 }) : setTimeout(load, 2500)
+    return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id))
+  }, [elements])
   const pick = (no) => {
     setPickedNo(no)
     const el = elements.find((x) => x.no === no)
@@ -177,7 +183,7 @@ function App() {
   return (
     <LangContext.Provider value={L}>
     <div className={`portal-container intro-${introPhase} lang-${lang}`}>
-      <Intro elements={elements} onPhase={setIntroPhase} />
+      <Intro elements={elements} selectedNo={selectedNo} onPhase={setIntroPhase} />
       <Header count={elements.length} onSwitchLang={switchLang} />
 
       <main id="top">
