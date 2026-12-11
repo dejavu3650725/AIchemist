@@ -6,7 +6,7 @@ const measure = (cells) => {
     const node = document.querySelector(`.pt .pt-el[data-no="${el.no}"]`)
     if (node) boxes[el.no] = node.getBoundingClientRect()
   })
-  const logo = document.querySelector('.hd-logo svg')
+  const logo = document.querySelector('.logo-ai')
   if (logo) boxes.logo = logo.getBoundingClientRect()
   return boxes
 }
@@ -104,7 +104,7 @@ function Intro({ elements, onPhase }) {
         </div>
       ))}
       <div className="intro-tile intro-logo" style={styleFor('logo', 7)}>
-        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-2 8 11-14h-8l2-8z" fill="#FF5A2B" /></svg>
+        <span>AI</span>
       </div>
       {phase !== 'fly' && cells.map((el, i) => (
         <div key={`pain${el.no}`} className="intro-pain" style={cellFor(i)}>

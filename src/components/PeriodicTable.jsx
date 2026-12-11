@@ -18,6 +18,11 @@ function PeriodicTable({ elements, selectedNo, onSelect, bonded = [] }) {
   // 다음 원소가 놓일 수 있는 칸: 같은 줄의 오른쪽, 또는 새 주기의 왼쪽부터.
   const isOpen = (r, c) => (r === rows - 1 && c > lastCol) || (r === rows && c <= lastCol)
   const showRows = lastCol >= 0 ? rows + 1 : 1
+  // 멘델레예프는 빈칸의 원소를 같은 족 바로 위 원소에 '에카-'를 붙여 불렀다.
+  const ekaFor = (c) => {
+    const above = placed.filter((p) => p.col === c).pop()
+    return above ? `에카-${above.el.sym}` : ''
+  }
 
   const grid = []
   for (let r = 0; r < showRows; r++) {
@@ -45,7 +50,7 @@ function PeriodicTable({ elements, selectedNo, onSelect, bonded = [] }) {
           </button>,
         )
       } else if (isOpen(r, c)) {
-        grid.push(<div key={`o${r}-${c}`} className={`pt-open${openRow ? ' is-slim' : ''}`} aria-hidden="true">{nextNo}</div>)
+        grid.push(<div key={`o${r}-${c}`} className={`pt-open${openRow ? ' is-slim' : ''}`} aria-hidden="true">{ekaFor(c) || nextNo}</div>)
       } else {
         grid.push(<div key={`v${r}-${c}`} className="pt-void" aria-hidden="true" />)
       }
@@ -81,7 +86,7 @@ function PeriodicTable({ elements, selectedNo, onSelect, bonded = [] }) {
           </div>
         )}
         <p className="pt-rule">
-          쓰임이 닮은 원소는 같은 족에 서고, 지나온 족으로 돌아가면 새 주기가 시작됩니다. 점선 칸은 다음 원소의 자리입니다. 칸을 누르면 옆에 펼쳐집니다.
+          쓰임이 닮은 원소는 같은 족에 서고, 지나온 족으로 돌아가면 새 주기가 시작됩니다. 점선 칸은 다음 원소의 자리입니다. 멘델레예프가 아직 없는 원소를 ‘에카-’라 부르며 자리를 비워 둔 것처럼 이름을 붙였습니다.
         </p>
       </div>
     </div>

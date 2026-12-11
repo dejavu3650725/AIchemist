@@ -1,7 +1,8 @@
 import React from 'react'
 import { FAMILIES } from '../data/elements'
 import { swapImage } from './PeriodicTable'
-import Atom from './Atom'
+import Atom, { shellsFor } from './Atom'
+import Spectrum from './Spectrum'
 
 // 원소의 성질: 주기율표에서 고른 원소 하나를 펼쳐 보여 준다.
 function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onEdit, onDelete }) {
@@ -50,7 +51,9 @@ function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onE
             <div><dt>족</dt><dd>{group}족 {el.family}</dd></div>
             <div><dt>주기</dt><dd>{period}주기</dd></div>
             {el.made && <div><dt>합성</dt><dd>{el.made}</dd></div>}
+            <div><dt>전자 배치</dt><dd>{shellsFor(el.no).join(', ')}</dd></div>
           </dl>
+          <Spectrum colors={el.spectrum} />
           {partners.length > 0 && (
             <div className="bond">
               <span className="bond-label">결합</span>

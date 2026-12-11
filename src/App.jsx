@@ -190,7 +190,10 @@ function App() {
         <section id="apps" className="book">
           <div className="book-head">
             <h2>원소의 성질</h2>
-            <p>교실의 불편 하나에서 원소 하나가 나왔습니다. 번호 순서대로 소개합니다.</p>
+            <div className="eq">
+              <p className="eq-line"><span>교실의 불편</span><span className="eq-arrow"><i>AI</i></span><span>원소</span></p>
+              <p className="eq-note">AI는 촉매입니다. 반응을 빠르게 할 뿐, 무엇을 만들지는 교실이 정합니다.</p>
+            </div>
           </div>
           <ElementList placed={table.placed} />
         </section>
@@ -198,8 +201,11 @@ function App() {
         <section className="maker">
           <div className="maker-in">
             <div>
-              <p className="maker-label">만든 사람</p>
-              <p className="maker-name">금정민</p>
+              <p className="maker-label">원소를 합성한 사람</p>
+              <p className="maker-name">
+                <span className="au" aria-hidden="true"><span>79</span><b>Au</b><span>금</span></span>
+                금정민
+              </p>
               <p className="maker-role">서울고덕초등학교 교사<br />서울특별시교육청 교사 개발자</p>
             </div>
             <p className="maker-line">교실에서 겪은 불편에서 시작합니다.<br />만든 것은 누구나 쓰도록 나눕니다.</p>

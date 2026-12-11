@@ -10,8 +10,7 @@ function Header({ count }) {
   return (
     <header className="hd">
       <a className="hd-logo" href="#top">
-        <Bolt />
-        <b>AIchemist</b>
+        <b><span className="logo-ai">AI</span>chemist</b>
       </a>
       <span className="hd-note">
         <span>교사가 만든 웹앱 실험실</span>

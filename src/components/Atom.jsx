@@ -1,7 +1,7 @@
 import React from 'react'
 
 // 보어 원자 모형. 전자 수 = 원자 번호(만든 순서). 껍질에는 2, 8, 8개씩 찬다.
-const shellsFor = (no) => {
+export const shellsFor = (no) => {
   const caps = [2, 8, 8, 18]
   const out = []
   let left = no
