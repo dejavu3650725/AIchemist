@@ -33,7 +33,7 @@
   /* Typography */
   --font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --font-latin: 'Space Grotesk', 'Pretendard Variable', sans-serif;
-  --ink: #141413;
+  --ink: #1c1c1c;
   --paper: #f7f4ed;
   --line: rgba(20, 20, 19, 0.16);
   --expo: cubic-bezier(0.16, 1, 0.3, 1);

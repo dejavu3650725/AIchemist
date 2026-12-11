@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React from 'react'
 import { FAMILIES } from '../data/elements'
 import { layoutTable } from '../lib/elements'
 
@@ -9,22 +9,11 @@ export const swapImage = (e, el) => {
 }
 
 // 주기율표. 번호 = 만든 순서, 세로줄 = 족(쓰임), 가로줄 = 주기.
-function PeriodicTable({ elements, isLit }) {
-  const root = useRef(null)
+// 칸을 누르면 바로 떠나지 않고, 옆의 "원소의 성질"에 그 원소가 펼쳐진다.
+function PeriodicTable({ elements, selectedNo, onSelect }) {
   const { placed, rows, lastCol } = layoutTable(elements)
   const nextNo = elements.length + 1
-
-  // 화면에 들어오면 칸이 번호 순서대로 올라온다.
-  useEffect(() => {
-    const node = root.current
-    if (!node) return undefined
-    if (!('IntersectionObserver' in window)) { node.classList.add('is-in'); return undefined }
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { node.classList.add('is-in'); io.disconnect() }
-    }, { threshold: 0.15 })
-    io.observe(node)
-    return () => io.disconnect()
-  }, [])
+  const selected = placed.find((p) => p.el.no === selectedNo)
 
   // 다음 원소가 놓일 수 있는 칸: 같은 줄의 오른쪽, 또는 새 주기의 왼쪽부터.
   const isOpen = (r, c) => (r === rows - 1 && c > lastCol) || (r === rows && c <= lastCol)
@@ -32,32 +21,30 @@ function PeriodicTable({ elements, isLit }) {
 
   const grid = []
   for (let r = 0; r < showRows; r++) {
-    grid.push(<div key={`p${r}`} className="pt-period num">{r + 1}<small>주기</small></div>)
+    const openRow = r === rows
+    grid.push(<div key={`p${r}`} className={`pt-period${openRow ? ' is-open' : ''}`}>{r + 1}주기</div>)
     for (let c = 0; c < FAMILIES.length; c++) {
       const hit = placed.find((p) => p.row === r && p.col === c)
       if (hit) {
         const { el } = hit
+        const on = el.no === selectedNo
         grid.push(
-          <a
+          <button
             key={`e${el.no}`}
-            className={`pt-el${isLit(el) ? '' : ' is-dim'}`}
-            href={el.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            type="button"
+            className={`pt-el${on ? ' is-on' : ''}`}
+            aria-pressed={on}
             aria-label={`${el.no}번 ${el.name}, ${c + 1}족 ${el.family}, ${r + 1}주기`}
-            style={{ background: el.bg, color: el.fg, '--i': el.no - 1 }}
+            style={{ background: el.bg, color: el.fg, '--d': `${0.35 + (el.no - 1) * 0.11}s` }}
+            onClick={() => onSelect(el.no)}
           >
-            {el.img && <img src={el.img} alt="" loading="lazy" onError={(e) => swapImage(e, el)} />}
-            <span className="pt-top">
-              <span className="pt-no num">{el.no}</span>
-              <span className="pt-made num">{el.made || ''}</span>
-            </span>
+            <span className="pt-no">{el.no}</span>
             <span className="pt-sym" style={el.symStyle}>{el.sym}</span>
             <span className="pt-name">{el.short}</span>
-          </a>,
+          </button>,
         )
       } else if (isOpen(r, c)) {
-        grid.push(<div key={`o${r}-${c}`} className="pt-open num" aria-hidden="true">{nextNo}</div>)
+        grid.push(<div key={`o${r}-${c}`} className={`pt-open${openRow ? ' is-slim' : ''}`} aria-hidden="true">{nextNo}</div>)
       } else {
         grid.push(<div key={`v${r}-${c}`} className="pt-void" aria-hidden="true" />)
       }
@@ -65,18 +52,21 @@ function PeriodicTable({ elements, isLit }) {
   }
 
   return (
-    <div className="pt" ref={root}>
+    <div className="pt">
       <div className="pt-grid pt-heads">
         <span />
         {FAMILIES.map((f, i) => (
-          <div key={f.id} className="pt-head">
-            <span className="pt-group num">{i + 1}족</span>
-            <span className="pt-family">{f.id}</span>
-            <span className="pt-hint">{f.hint}</span>
+          <div key={f.id} className={`pt-head${selected && selected.col === i ? ' is-on' : ''}`}>
+            <div className="pt-group">{i + 1}족</div>
+            <div className="pt-family">{f.id}</div>
+            <div className="pt-hint">{f.hint}</div>
           </div>
         ))}
       </div>
       <div className="pt-grid">{grid}</div>
+      <p className="pt-rule">
+        번호는 만든 순서입니다. 쓰임이 닮은 원소는 같은 족에 서고, 지나온 족으로 돌아가면 새 주기가 시작됩니다. 점선 칸은 다음 원소의 자리입니다.
+      </p>
     </div>
   )
 }

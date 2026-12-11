@@ -3,9 +3,8 @@ import { collection, getDocs, setDoc, deleteDoc, doc } from 'firebase/firestore'
 import { db } from './firebase'
 import initialApps from './data/apps.json'
 import Header from './components/Header'
-import AppGrid from './components/AppGrid'
+import ElementPanel from './components/ElementPanel'
 import PeriodicTable from './components/PeriodicTable'
-import { FAMILIES } from './data/elements'
 import { buildElements, layoutTable } from './lib/elements'
 import AdminModal from './components/AdminModal'
 import Footer from './components/Footer'
@@ -14,8 +13,6 @@ import './App.css'
 
 function App() {
   const [apps, setApps] = useState([])
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('전체')
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false)
   const [editingApp, setEditingApp] = useState(null)
   const [activePolicy, setActivePolicy] = useState(null) // 'terms' | 'privacy' | null
@@ -66,15 +63,23 @@ function App() {
 
   // 코드에 적힌 원소와 Firestore에 등록된 앱을 한 줄의 번호로 합친다
   const elements = useMemo(() => buildElements(apps, liveSites), [apps, liveSites])
+  const table = useMemo(() => layoutTable(elements), [elements])
 
-  const query = searchQuery.trim().toLowerCase()
-  const matches = (el) => {
-    const inFamily = selectedCategory === '전체' || el.family === selectedCategory
-    const inSearch = !query ||
-      [el.name, el.desc, el.family, el.sym, ...(el.tags || [])].some((t) => (t || '').toLowerCase().includes(query))
-    return inFamily && inSearch
+  // 고른 원소. 처음에는 가장 최근에 만든 원소를 펼쳐 둔다.
+  const [pickedNo, setPickedNo] = useState(null)
+  const newestNo = elements.length ? elements[elements.length - 1].no : null
+  const selectedNo = elements.some((el) => el.no === pickedNo) ? pickedNo : newestNo
+  const selected = table.placed.find((p) => p.el.no === selectedNo)
+  const panelRef = useRef(null)
+  const pick = (no) => {
+    setPickedNo(no)
+    // 좁은 화면에서는 성질 칸이 표 아래에 있으므로 그리로 내려간다.
+    const node = panelRef.current
+    if (node && window.innerWidth <= 900) {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      node.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+    }
   }
-  const shownElements = elements.filter(matches)
 
   // Gemini 비서(Vercel 서버리스 함수) 호출용 뼈대 함수
   const askGemini = async (promptText) => {
@@ -136,16 +141,11 @@ function App() {
     const h1 = titleRef.current
     if (!h1) return undefined
     const fit = () => {
-      const hero = h1.parentElement
-      const style = getComputedStyle(hero)
-      const room = hero.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+      const box = h1.querySelector('.fit')
       h1.style.fontSize = '100px'
-      let widest = 0
-      h1.querySelectorAll('.ln > span').forEach((line) => { widest = Math.max(widest, line.getBoundingClientRect().width) })
-      if (!widest) { h1.style.fontSize = ''; return }
-      const byWidth = (room / widest) * 100 * 0.985
-      const byHeight = window.innerWidth > 760 ? window.innerHeight * 0.27 : Infinity
-      h1.style.fontSize = `${Math.min(byWidth, byHeight).toFixed(1)}px`
+      const wide = box.getBoundingClientRect().width
+      if (!wide) { h1.style.fontSize = ''; return }
+      h1.style.fontSize = `${Math.min((h1.clientWidth / wide) * 100 * 0.97, 150).toFixed(1)}px`
     }
     fit()
     window.addEventListener('resize', fit)
@@ -153,116 +153,45 @@ function App() {
     return () => window.removeEventListener('resize', fit)
   }, [])
 
-  // 구역 제목은 화면에 들어올 때 한 번 올라온다.
-  useEffect(() => {
-    const nodes = document.querySelectorAll('.rv')
-    if (!('IntersectionObserver' in window)) { nodes.forEach((n) => n.classList.add('is-in')); return undefined }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target) }
-      })
-    }, { rootMargin: '0px 0px -10% 0px' })
-    nodes.forEach((n) => io.observe(n))
-    return () => io.disconnect()
-  }, [])
-
-  const families = FAMILIES.length
-  const periods = layoutTable(elements).rows
-
   return (
     <div className="portal-container">
-      <Header />
+      <Header count={elements.length} />
 
-      <main>
-        <section id="top" className="hero">
-          <div className="meta">
-            <span>교사가 만든 웹앱 실험실</span>
-            <span className="num">원소 {elements.length} · 족 {families} · 주기 {periods}</span>
-            <span>서울고덕초등학교 금정민</span>
-          </div>
-
-          <h1 ref={titleRef}>
-            <span className="ln" style={{ '--d': '.15s' }}><span>수업을 바꾸는</span></span>
-            <span className="ln" style={{ '--d': '.3s' }}><span><span className="spec">원소</span>를 모읍니다</span></span>
+      <main id="top">
+        <section className="hero">
+          <p className="hero-tag up">교사가 만든 웹앱 실험실</p>
+          <h1 ref={titleRef} className="up" style={{ animationDelay: '.08s' }}>
+            <span className="fit">
+              <span className="ln">수업을 바꾸는</span>{' '}
+              <span className="ln"><em>원소</em>를 모읍니다</span>
+            </span>
           </h1>
 
-          <div className="hrow">
-            <p className="tag fd" style={{ '--d': '.75s' }}>교실에서 필요해서 직접 만든 웹앱을<br />주기율표 한 칸씩 채워 갑니다.</p>
-            <p className="sub fd" style={{ '--d': '.9s' }}>
-              칸을 누르면 그 앱이 바로 열립니다.
-              <a href="#table">주기율표 보기 <i aria-hidden="true">↓</i></a>
-            </p>
-            <div className="strip fd" style={{ '--d': '1.05s' }}>
-              {elements.slice(0, 12).map((el) => (
-                <a
-                  key={el.no}
-                  href={el.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={el.name}
-                  aria-label={`${el.name} 열기`}
-                  style={{ background: el.bg, color: el.fg }}
-                >
-                  <b style={el.symStyle}>{el.sym}</b>
-                </a>
-              ))}
+          <div className="lab">
+            <PeriodicTable elements={elements} selectedNo={selectedNo} onSelect={pick} />
+            <div ref={panelRef} className="lab-side">
+              <ElementPanel
+                el={selected ? selected.el : null}
+                period={selected ? selected.row + 1 : 0}
+                isNewest={pickedNo === null}
+                canManage={isAdmin}
+                onEdit={openEditModal}
+                onDelete={handleDeleteApp}
+              />
             </div>
           </div>
         </section>
 
-        <div className="rest">
-        <section id="table" className="sec">
-          <div className="sec-head">
-            <h2 className="rv"><span>주기율표</span></h2>
-            <p className="rv fade">번호는 만든 순서입니다. 쓰임이 닮은 원소는 같은 족에 서고, 지나온 족으로 돌아가면 새 주기가 시작됩니다. 점선 칸은 다음 원소가 놓일 수 있는 자리입니다.</p>
-          </div>
-          <PeriodicTable elements={elements} isLit={matches} />
-        </section>
-
-        <section id="apps" className="sec">
-          <div className="sec-head">
-            <h2 className="rv"><span>원소의 성질</span></h2>
-            <label className="find">
-              <span className="sr-only">앱 찾기</span>
-              <input
-                type="search"
-                placeholder="앱 이름이나 낱말로 찾기"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </label>
-          </div>
-          <div className="tabs">
-            {['전체', ...FAMILIES.map((f) => f.id)].map((label) => (
-              <button
-                key={label}
-                type="button"
-                className={`tab${selectedCategory === label ? ' is-on' : ''}`}
-                aria-pressed={selectedCategory === label}
-                onClick={() => setSelectedCategory(label)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <AppGrid
-            elements={shownElements}
-            canManage={isAdmin}
-            onEditApp={openEditModal}
-            onDeleteApp={handleDeleteApp}
-          />
-        </section>
-
         <section className="maker">
-          <div className="meta">
-            <span>만든 사람</span>
-            <span>서울고덕초등학교 교사</span>
-            <span>서울특별시교육청 교사 개발자</span>
+          <div className="maker-in">
+            <div>
+              <p className="maker-label">만든 사람</p>
+              <p className="maker-name">금정민</p>
+              <p className="maker-role">서울고덕초등학교 교사 · 서울특별시교육청 교사 개발자</p>
+            </div>
+            <p className="maker-line">교실에서 겪은 불편에서 시작합니다.<br />만든 것은 누구나 쓰도록 나눕니다.</p>
           </div>
-          <p className="maker-name rv"><span>금정민</span></p>
-          <p className="maker-line rv fade">교실에서 겪은 불편에서 시작합니다.<br />만든 것은 누구나 쓰도록 나눕니다.</p>
         </section>
-        </div>
       </main>
 
       {isAdminModalOpen && (
