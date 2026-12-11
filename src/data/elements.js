@@ -3,6 +3,7 @@
 // pain: 이 앱을 만들게 된 교실의 불편 한 줄. 여는 장면과 아래 설명에 쓰입니다.
 // spectrum: 그 사이트를 대표하는 색. 파장 순서로 빛띠에 선으로 놓입니다.
 // bond: 결합. 같은 뿌리에서 나왔거나 함께 쓰이는 원소의 기호와 한 줄 설명.
+// en: 영어로 볼 때 쓰는 이름과 문장.
 // hosts: 이 주소로 Firestore에 등록된 앱은 같은 원소로 보고 한 번만 보여 줍니다.
 // img: 사이트의 대표 그림을 읽어 오지 못할 때 쓰는 저장본입니다. 평소에는 각 사이트의 대표 그림(og:image)을
 //      api/site-meta.js가 읽어 와서 자동으로 바뀝니다. SEN SEL은 학생 이름이 보일 수 있어 저장본만 씁니다.
@@ -15,10 +16,10 @@ const clip = (image) => ({
 })
 
 export const FAMILIES = [
-  { id: '관계', hint: '마음을 잇다' },
-  { id: '설계', hint: '수업을 짓다' },
-  { id: '코딩', hint: '코드로 옮기다' },
-  { id: '표현', hint: '정보를 움직이다' },
+  { id: '관계', hint: '마음을 잇다', en: { id: 'Relate', hint: 'Connect hearts' } },
+  { id: '설계', hint: '수업을 짓다', en: { id: 'Design', hint: 'Build lessons' } },
+  { id: '코딩', hint: '코드로 옮기다', en: { id: 'Code', hint: 'Words into code' } },
+  { id: '표현', hint: '정보를 움직이다', en: { id: 'Express', hint: 'Info in motion' } },
 ]
 
 // 예전 분류로 등록된 앱을 네 족으로 옮기는 표
@@ -42,6 +43,7 @@ export const CORE_ELEMENTS = [
     desc: '교실 속 보이지 않는 마음을 읽고, 관계망과 자리 배치를 도와요.',
     url: 'https://senselsnu.vercel.app/', img: '/elements/ss.jpg',
     bg: '#121a36', fg: '#ffffff', symStyle: { color: '#FFD43B' },
+    en: { name: 'SEN SEL', short: 'SEN SEL', pain: 'You can’t see how the children feel.', desc: 'Reads the feelings you can’t see in a classroom, and helps with relationships and seating.' },
     hosts: ['senselsnu.vercel.app'], words: ['sen sel', '센셀'],
   },
   {
@@ -52,6 +54,7 @@ export const CORE_ELEMENTS = [
     desc: '평가를 먼저 설계하고, 피드백과 성장 기록까지 한 번에 이어 가요.',
     url: 'https://backwardai.vercel.app/', img: '/elements/fw.jpg',
     bg: '#ffffff', fg: '#1c1c1c', symStyle: clip('linear-gradient(90deg, #E5432D 0 48%, #2F6BE0 48%)'),
+    en: { name: 'Forward AI', short: 'Forward AI', pain: 'Assessment plans and records never line up.', desc: 'Design the assessment first, then carry it through feedback and growth records in one flow.', note: 'DISCUSS and UDL+ branched off from here.' },
     hosts: ['backwardai.vercel.app'], words: ['백워드', '포워드'],
   },
   {
@@ -61,6 +64,7 @@ export const CORE_ELEMENTS = [
     desc: '학생의 말 한 줄을 진짜 교구 블록과 수업 흐름으로 이어 줘요.',
     url: 'https://physical-ai-code-connect.vercel.app/', img: '/elements/pc.jpg',
     bg: '#0b1220', fg: '#ffffff', symStyle: { color: '#8ad000' },
+    en: { name: 'Physical AI Code Connect', short: 'Code Connect', pain: 'Coding lessons don’t reach the real kits.', desc: 'Turns one sentence from a student into real kit blocks and a lesson flow.' },
     hosts: ['physical-ai-code-connect.vercel.app'], words: ['피지컬', '코드 커넥트'],
   },
   {
@@ -71,6 +75,7 @@ export const CORE_ELEMENTS = [
     desc: 'QR 하나로 모두 들어와 생각을 붙이고 반응하는 토론 보드예요.',
     url: 'https://discuss-board.vercel.app/', img: '/elements/ds.jpg',
     bg: '#0F1115', fg: '#ffffff', symStyle: clip('linear-gradient(120deg, #FFB347, #FF6FA3 55%, #9B8CFF)'),
+    en: { name: 'DISCUSS', short: 'DISCUSS', pain: 'In a discussion, the same few children talk.', desc: 'A discussion board everyone joins with one QR code, to post ideas and react.', note: 'Branched off from Forward AI.' },
     hosts: ['discuss-board.vercel.app'], words: ['discuss', '디스커스'],
   },
   {
@@ -81,6 +86,7 @@ export const CORE_ELEMENTS = [
     desc: '활동지를 올리고 유형을 고르면, 그 아이가 할 수 있는 자료로 바뀌어요.',
     url: 'https://udlplus.vercel.app/', img: '/elements/ud.jpg',
     bg: '#16164a', fg: '#ffffff', symStyle: clip('linear-gradient(120deg, #9BE7FF, #C9B6FF 55%, #FFD6A5)'),
+    en: { name: 'UDL+', short: 'UDL+', pain: 'One worksheet doesn’t work for every child.', desc: 'Upload a worksheet and pick a learner type, and it becomes material that child can do.', note: 'Branched off from Forward AI.' },
     hosts: ['udlplus.vercel.app'], words: ['udl'],
   },
   {
@@ -91,6 +97,7 @@ export const CORE_ELEMENTS = [
     desc: '자료를 넣으면 영상을 만드는 프롬프트가 나와요. 고르고, 적고, 복사해서 붙여요.',
     url: 'https://informotion-helper.vercel.app/', img: '/elements/ih.jpg',
     bg: '#F2EFE8', fg: '#1c1c1c', symStyle: clip('linear-gradient(90deg, #17171C 0 36%, #FF4A1C 36%)'),
+    en: { name: 'Infomotion Helper', short: 'Helper', pain: 'I want to make a video but don’t know what to ask for.', desc: 'Put in your material and get a prompt that makes the video. Choose, write, copy, paste.', note: 'Together they make up the Infomotion course.' },
     hosts: ['informotion-helper.vercel.app'], words: ['헬퍼', '연수도우미'],
   },
   {
@@ -101,6 +108,7 @@ export const CORE_ELEMENTS = [
     desc: '읽히지 않는 안내문을 한눈에 이해되는 영상으로 바꿔요.',
     url: 'https://infomotion-sendev.vercel.app/', img: '/elements/im.jpg',
     bg: '#FFD23F', fg: '#1c1c1c', symStyle: { color: '#1c1c1c' },
+    en: { name: 'Infomotion Theater', short: 'Theater', pain: 'Nobody reads a notice to the end.', desc: 'Turns notices nobody reads into videos you understand at a glance.', note: 'Together they make up the Infomotion course.' },
     hosts: ['infomotion-sendev.vercel.app'], words: ['infomotion', '인포모션', '상영관'],
   },
 ]

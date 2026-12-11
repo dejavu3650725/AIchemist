@@ -7,7 +7,8 @@ import ElementPanel from './components/ElementPanel'
 import Intro from './components/Intro'
 import ElementList from './components/ElementList'
 import PeriodicTable from './components/PeriodicTable'
-import { buildElements, layoutTable } from './lib/elements'
+import { buildElements, layoutTable, localize } from './lib/elements'
+import { STR, LangContext, firstLang, saveLang } from './i18n'
 import AdminModal from './components/AdminModal'
 import Footer from './components/Footer'
 import PolicyModal from './components/PolicyModal'
@@ -18,6 +19,10 @@ function App() {
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false)
   const [editingApp, setEditingApp] = useState(null)
   const [activePolicy, setActivePolicy] = useState(null) // 'terms' | 'privacy' | null
+  const [lang, setLang] = useState(firstLang)
+  const L = STR[lang]
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
+  const switchLang = () => { const next = lang === 'ko' ? 'en' : 'ko'; setLang(next); saveLang(next) }
   const [introPhase, setIntroPhase] = useState('wall') // 여는 장면: wall → fly → done
   const [isAdmin, setIsAdmin] = useState(false) // 이번 방문에서 구글 로그인을 마쳤는지
   const [liveSites, setLiveSites] = useState({})
@@ -65,7 +70,7 @@ function App() {
   }, [])
 
   // 코드에 적힌 원소와 Firestore에 등록된 앱을 한 줄의 번호로 합친다
-  const elements = useMemo(() => buildElements(apps, liveSites), [apps, liveSites])
+  const elements = useMemo(() => buildElements(apps, liveSites).map((el) => localize(el, lang)), [apps, liveSites, lang])
   const table = useMemo(() => layoutTable(elements), [elements])
 
   // 고른 원소. 처음에는 가장 최근에 만든 원소를 펼쳐 둔다.
@@ -154,19 +159,20 @@ function App() {
     window.addEventListener('resize', fit)
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit)
     return () => window.removeEventListener('resize', fit)
-  }, [])
+  }, [lang])
 
   return (
-    <div className={`portal-container intro-${introPhase}`}>
+    <LangContext.Provider value={L}>
+    <div className={`portal-container intro-${introPhase} lang-${lang}`}>
       <Intro elements={elements} onPhase={setIntroPhase} />
-      <Header count={elements.length} />
+      <Header count={elements.length} onSwitchLang={switchLang} />
 
       <main id="top">
         <section className="hero">
           <h1 ref={titleRef} className="up" style={{ animationDelay: '.08s' }}>
             <span className="fit">
-              <span className="ln">수업을 바꾸는</span>{' '}
-              <span className="ln"><em><span className="spec">원소</span></em>를 모읍니다</span>
+              <span className="ln">{L.title1}{L.title1 ? ' ' : ''}{!L.title1 && <em><span className="spec">{L.titleBlock}</span></em>}{L.title2a ? ` ${L.title2a}` : ''}</span>{' '}
+              <span className="ln">{L.title1 && <em><span className="spec">{L.titleBlock}</span></em>}{L.title2b}</span>
             </span>
           </h1>
 
@@ -189,10 +195,10 @@ function App() {
 
         <section id="apps" className="book">
           <div className="book-head">
-            <h2>원소의 성질</h2>
+            <h2>{L.props}</h2>
             <div className="eq">
-              <p className="eq-line"><span>교실의 불편</span><span className="eq-arrow"><i>AI</i></span><span>원소</span></p>
-              <p className="eq-note">AI는 촉매입니다. 반응을 빠르게 할 뿐, 무엇을 만들지는 교실이 정합니다.</p>
+              <p className="eq-line"><span>{L.eqFrom}</span><span className="eq-arrow"><i>AI</i></span><span>{L.eqTo}</span></p>
+              <p className="eq-note">{L.eqNote}</p>
             </div>
           </div>
           <ElementList placed={table.placed} />
@@ -201,14 +207,15 @@ function App() {
         <section className="maker">
           <div className="maker-in">
             <div>
-              <p className="maker-label">원소를 합성한 사람</p>
+              <p className="maker-label">{L.makerLabel}</p>
               <p className="maker-name">
-                <span className="au" aria-hidden="true"><span>79</span><b>Au</b><span>금</span></span>
-                금정민
+                <span className="au" aria-hidden="true"><span>79</span><b>Au</b><span>{L.gold}</span></span>
+                {L.makerName}
               </p>
-              <p className="maker-role">서울고덕초등학교 교사<br />서울특별시교육청 교사 개발자</p>
+              {L.goldNote && <p className="maker-note">{L.goldNote}</p>}
+              <p className="maker-role">{L.makerRole[0]}<br />{L.makerRole[1]}</p>
             </div>
-            <p className="maker-line">교실에서 겪은 불편에서 시작합니다.<br />만든 것은 누구나 쓰도록 나눕니다.</p>
+            <p className="maker-line">{L.makerLine[0]}<br />{L.makerLine[1]}</p>
           </div>
         </section>
       </main>
@@ -233,6 +240,7 @@ function App() {
 
       <Footer onOpenPolicy={(type) => setActivePolicy(type)} onOpenAdmin={openAddModal} isAdmin={isAdmin} />
     </div>
+    </LangContext.Provider>
   )
 }
 

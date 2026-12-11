@@ -1,4 +1,5 @@
 import React from 'react'
+import { useL } from '../i18n'
 
 // 색(hex) → 색상각(0~360)과 채도
 const hueOf = (hex) => {
@@ -16,6 +17,7 @@ const hueOf = (hex) => {
 // 방출 스펙트럼: 원소마다 고유한 빛의 선이 있듯, 앱마다 고유한 색이 있다.
 // 선의 자리는 실제 스펙트럼처럼 파장 순서다. 왼쪽이 보라(짧은 파장), 오른쪽이 빨강(긴 파장).
 function Spectrum({ colors = [] }) {
+  const L = useL()
   const lines = colors
     .map((color) => ({ color, hue: hueOf(color) }))
     .filter((l) => l.hue !== null)
@@ -23,8 +25,8 @@ function Spectrum({ colors = [] }) {
   if (lines.length === 0) return null
   return (
     <div className="spec-row">
-      <span className="spec-label">스펙트럼</span>
-      <span className="spec-bar" role="img" aria-label={`이 원소의 색 ${lines.length}가지를 파장 순서로 놓은 빛띠`}>
+      <span className="spec-label">{L.spectrum}</span>
+      <span className="spec-bar" role="img" aria-label={L.specLabel(lines.length)}>
         {lines.map((l) => (
           <i key={l.color} style={{ left: `${(l.x * 100).toFixed(1)}%`, background: l.color, boxShadow: `0 0 10px 1px ${l.color}` }} />
         ))}

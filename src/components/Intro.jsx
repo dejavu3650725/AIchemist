@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useState } from 'react'
+import { useL } from '../i18n'
 
 const measure = (cells) => {
   const boxes = {}
@@ -15,6 +16,7 @@ const measure = (cells) => {
 // 그 원소들이 주기율표의 제자리로 날아가 앉는다. (불편 → 원소, 이 사이트가 하는 일 그대로)
 // 화면을 누르거나 아무 글쇠나 누르면 바로 끝난다.
 function Intro({ elements, onPhase }) {
+  const L = useL()
   const [phase, setPhase] = useState('ask') // ask(불편) → turn(원소로 바뀜) → fly(제자리로) → done
   const [boxes, setBoxes] = useState(null)
   const [view, setView] = useState({ w: 0, h: 0 })
@@ -108,13 +110,13 @@ function Intro({ elements, onPhase }) {
       </div>
       {phase !== 'fly' && cells.map((el, i) => (
         <div key={`pain${el.no}`} className="intro-pain" style={cellFor(i)}>
-          <span className="intro-pain-label">불편 {el.no}</span>
+          <span className="intro-pain-label">{L.painNo(el.no)}</span>
           <span className="intro-pain-text">{el.pain || el.desc}</span>
         </div>
       ))}
       {phase !== 'fly' && (
         <div className="intro-pain intro-ask" style={cellFor(7)}>
-          <span className="intro-pain-text">교실에서 이런 불편,<br />겪어 보셨나요?</span>
+          <span className="intro-pain-text">{L.ask[0]}<br />{L.ask[1]}</span>
         </div>
       )}
     </div>

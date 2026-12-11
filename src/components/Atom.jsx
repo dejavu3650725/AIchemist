@@ -1,4 +1,5 @@
 import React from 'react'
+import { useL } from '../i18n'
 
 // 보어 원자 모형. 전자 수 = 원자 번호(만든 순서). 껍질에는 2, 8, 8개씩 찬다.
 export const shellsFor = (no) => {
@@ -14,13 +15,14 @@ export const shellsFor = (no) => {
 }
 
 function Atom({ el }) {
+  const L = useL()
   const shells = shellsFor(el.no)
   const radii = [27, 43, 57, 69]
   const size = 2 * (radii[shells.length - 1] + 8)
   const c = size / 2
   return (
     <svg className="atom" width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img"
-      aria-label={`${el.name}의 원자 모형. 전자 ${el.no}개, 껍질 ${shells.join(', ')}`}>
+      aria-label={L.atomLabel(el.name, el.no, shells.join(', '))}>
       {shells.map((count, s) => (
         <g key={s} className="atom-shell" style={{ '--t': `${14 + s * 10}s`, '--dir': s % 2 ? 'reverse' : 'normal', transformOrigin: `${c}px ${c}px` }}>
           <circle cx={c} cy={c} r={radii[s]} fill="none" stroke="rgba(17,17,17,.22)" strokeWidth="1" />

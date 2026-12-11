@@ -1,4 +1,5 @@
 import React from 'react'
+import { useL } from '../i18n'
 
 export const Bolt = ({ size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
@@ -6,16 +7,18 @@ export const Bolt = ({ size = 24 }) => (
   </svg>
 )
 
-function Header({ count }) {
+function Header({ count, onSwitchLang }) {
+  const L = useL()
   return (
     <header className="hd">
       <a className="hd-logo" href="#top">
         <b><span className="logo-ai">AI</span>chemist</b>
       </a>
       <span className="hd-note">
-        <span>교사가 만든 웹앱 실험실</span>
-        <span>서울고덕초등학교 금정민</span>
-        <span>원소 <b>{count}</b></span>
+        <span>{L.lab}</span>
+        <span>{L.who}</span>
+        <span>{L.count} <b>{count}</b></span>
+        <button type="button" className="hd-lang" onClick={onSwitchLang} aria-label={L.switchLabel}>{L.switchTo}</button>
       </span>
     </header>
   )

@@ -61,6 +61,22 @@ export function buildElements(firestoreApps = [], liveSites = {}) {
   return [...core, ...extras]
 }
 
+// 고른 말에 맞춰 원소의 이름과 문장을 바꾼다. 족의 자리(family)는 그대로 두고 보이는 이름만 바꾼다.
+export function localize(el, lang) {
+  const fam = FAMILIES.find((f) => f.id === el.family)
+  const familyLabel = lang === 'en' && fam && fam.en ? fam.en.id : el.family
+  if (lang !== 'en' || !el.en) return { ...el, familyLabel }
+  return {
+    ...el,
+    familyLabel,
+    name: el.en.name || el.name,
+    short: el.en.short || el.short,
+    pain: el.en.pain || el.pain,
+    desc: el.en.desc || el.desc,
+    bond: el.bond ? { ...el.bond, note: el.en.note || el.bond.note } : el.bond,
+  }
+}
+
 // 주기율: 번호 순서대로 놓되, 지나온 족으로 돌아가면 새 주기(줄)가 시작된다.
 export function layoutTable(elements) {
   let row = 0
