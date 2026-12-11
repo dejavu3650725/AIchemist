@@ -28,7 +28,7 @@ function Header({ onOpenAdmin }) {
       </a>
       <nav>
         <a href="#table">주기율표</a>
-        <a href="#apps">원소 도감</a>
+        <a href="#apps">원소의 성질</a>
         <button type="button" className="hd-add" onClick={onOpenAdmin} title="새 앱 등록하기">+ 새 앱 추가</button>
       </nav>
     </header>

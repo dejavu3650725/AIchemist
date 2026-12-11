@@ -201,7 +201,7 @@ function App() {
 
         <section id="apps" className="sec">
           <div className="sec-head">
-            <h2 className="rv"><span>원소 도감</span></h2>
+            <h2 className="rv"><span>원소의 성질</span></h2>
             <label className="find">
               <span className="sr-only">앱 찾기</span>
               <input
