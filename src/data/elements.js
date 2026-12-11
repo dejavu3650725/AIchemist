@@ -1,5 +1,6 @@
 // 주기율표의 원소(앱) 목록.
 // 번호는 만든 순서입니다. 새 앱을 코드로 추가할 때는 맨 아래에 다음 번호로 적습니다.
+// pain: 이 앱을 만들게 된 교실의 불편 한 줄. 여는 장면과 아래 설명에 쓰입니다.
 // hosts: 이 주소로 Firestore에 등록된 앱은 같은 원소로 보고 한 번만 보여 줍니다.
 // img: 사이트의 대표 그림을 읽어 오지 못할 때 쓰는 저장본입니다. 평소에는 각 사이트의 대표 그림(og:image)을
 //      api/site-meta.js가 읽어 와서 자동으로 바뀝니다. SEN SEL은 학생 이름이 보일 수 있어 저장본만 씁니다.
@@ -34,6 +35,7 @@ export const HIDDEN_TITLES = ['에듀베이지']
 export const CORE_ELEMENTS = [
   {
     no: 1, sym: 'Ss', name: 'SEN SEL', short: 'SEN SEL', family: '관계', made: '2026.06',
+    pain: '아이들 마음은 눈에 보이지 않는다',
     desc: '교실 속 보이지 않는 마음을 읽고, 관계망과 자리 배치를 도와요.',
     url: 'https://senselsnu.vercel.app/', img: '/elements/ss.jpg',
     bg: '#121a36', fg: '#ffffff', symStyle: { color: '#FFD43B' },
@@ -41,6 +43,7 @@ export const CORE_ELEMENTS = [
   },
   {
     no: 2, sym: 'Fw', name: '포워드 AI', short: '포워드 AI', family: '설계', made: '2026.07',
+    pain: '평가 설계와 기록이 늘 따로 논다',
     desc: '평가를 먼저 설계하고, 피드백과 성장 기록까지 한 번에 이어 가요.',
     url: 'https://backwardai.vercel.app/', img: '/elements/fw.jpg',
     bg: '#ffffff', fg: '#1c1c1c', symStyle: clip('linear-gradient(90deg, #E5432D 0 48%, #2F6BE0 48%)'),
@@ -48,6 +51,7 @@ export const CORE_ELEMENTS = [
   },
   {
     no: 3, sym: 'Pc', name: '피지컬 AI 코드 커넥트', short: '코드 커넥트', family: '코딩', made: '2026.07',
+    pain: '코딩 수업이 진짜 교구로 이어지지 않는다',
     desc: '학생의 말 한 줄을 진짜 교구 블록과 수업 흐름으로 이어 줘요.',
     url: 'https://physical-ai-code-connect.vercel.app/', img: '/elements/pc.jpg',
     bg: '#0b1220', fg: '#ffffff', symStyle: { color: '#8ad000' },
@@ -55,6 +59,7 @@ export const CORE_ELEMENTS = [
   },
   {
     no: 4, sym: 'Ds', name: 'DISCUSS', short: 'DISCUSS', family: '관계', made: '2026.09',
+    pain: '토론하면 말하는 아이만 말한다',
     desc: 'QR 하나로 모두 들어와 생각을 붙이고 반응하는 토론 보드예요.',
     url: 'https://discuss-board.vercel.app/', img: '/elements/ds.jpg',
     bg: '#0F1115', fg: '#ffffff', symStyle: clip('linear-gradient(120deg, #FFB347, #FF6FA3 55%, #9B8CFF)'),
@@ -62,6 +67,7 @@ export const CORE_ELEMENTS = [
   },
   {
     no: 5, sym: 'Ud', name: 'UDL+', short: 'UDL+', family: '설계', made: '2026.09',
+    pain: '활동지 하나로는 모두가 따라오지 못한다',
     desc: '활동지를 올리고 유형을 고르면, 그 아이가 할 수 있는 자료로 바뀌어요.',
     url: 'https://udlplus.vercel.app/', img: '/elements/ud.jpg',
     bg: '#16164a', fg: '#ffffff', symStyle: clip('linear-gradient(120deg, #9BE7FF, #C9B6FF 55%, #FFD6A5)'),
@@ -69,6 +75,7 @@ export const CORE_ELEMENTS = [
   },
   {
     no: 6, sym: 'Ih', name: 'Infomotion 헬퍼', short: '헬퍼', family: '표현', made: '2026.11',
+    pain: '영상을 만들고 싶은데 무엇부터 시킬지 모른다',
     desc: '자료를 넣으면 영상을 만드는 프롬프트가 나와요. 고르고, 적고, 복사해서 붙여요.',
     url: 'https://informotion-helper.vercel.app/', img: '/elements/ih.jpg',
     bg: '#F2EFE8', fg: '#1c1c1c', symStyle: clip('linear-gradient(90deg, #17171C 0 36%, #FF4A1C 36%)'),
@@ -76,6 +83,7 @@ export const CORE_ELEMENTS = [
   },
   {
     no: 7, sym: 'Im', name: 'Infomotion 상영관', short: '상영관', family: '표현', made: '2026.12',
+    pain: '안내문은 아무도 끝까지 읽지 않는다',
     desc: '읽히지 않는 안내문을 한눈에 이해되는 영상으로 바꿔요.',
     url: 'https://infomotion-sendev.vercel.app/', img: '/elements/im.jpg',
     bg: '#FFD23F', fg: '#1c1c1c', symStyle: { color: '#1c1c1c' },

@@ -5,6 +5,7 @@ import initialApps from './data/apps.json'
 import Header from './components/Header'
 import ElementPanel from './components/ElementPanel'
 import Intro from './components/Intro'
+import ElementList from './components/ElementList'
 import PeriodicTable from './components/PeriodicTable'
 import { buildElements, layoutTable } from './lib/elements'
 import AdminModal from './components/AdminModal'
@@ -183,6 +184,14 @@ function App() {
               />
             </div>
           </div>
+        </section>
+
+        <section id="apps" className="book">
+          <div className="book-head">
+            <h2>원소의 성질</h2>
+            <p>교실의 불편 하나에서 원소 하나가 나왔습니다. 번호 순서대로 소개합니다.</p>
+          </div>
+          <ElementList placed={table.placed} />
         </section>
 
         <section className="maker">

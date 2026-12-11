@@ -9,7 +9,7 @@ export const swapImage = (e, el) => {
 }
 
 // 주기율표. 번호 = 만든 순서, 세로줄 = 족(쓰임), 가로줄 = 주기.
-// 칸을 누르면 바로 떠나지 않고, 옆의 "원소의 성질"에 그 원소가 펼쳐진다.
+// 칸을 누르면 바로 떠나지 않고, 옆 칸에 그 원소가 펼쳐진다.
 function PeriodicTable({ elements, selectedNo, onSelect }) {
   const { placed, rows, lastCol } = layoutTable(elements)
   const nextNo = elements.length + 1
@@ -66,7 +66,7 @@ function PeriodicTable({ elements, selectedNo, onSelect }) {
       </div>
       <div className="pt-grid">{grid}</div>
       <p className="pt-rule">
-        번호는 만든 순서입니다. 쓰임이 닮은 원소는 같은 족에 서고, 지나온 족으로 돌아가면 새 주기가 시작됩니다. 점선 칸은 다음 원소의 자리입니다.
+        번호는 만든 순서입니다. 쓰임이 닮은 원소는 같은 족에 서고, 지나온 족으로 돌아가면 새 주기가 시작됩니다. 점선 칸은 다음 원소의 자리입니다. 칸을 누르면 옆에 펼쳐지고, 아래로 내려가면 하나씩 나옵니다.
       </p>
     </div>
   )

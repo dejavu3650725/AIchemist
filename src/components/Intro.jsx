@@ -11,10 +11,11 @@ const measure = (cells) => {
   return boxes
 }
 
-// 들어오자마자: 일곱 원소가 화면 전체를 색 벽으로 채웠다가, 주기율표의 제자리로 날아가 앉는다.
+// 들어오자마자: 교실의 불편 일곱 가지가 화면에 놓이고, 하나씩 걷히면 그 불편에서 나온 원소가 드러난다.
+// 그 원소들이 주기율표의 제자리로 날아가 앉는다. (불편 → 원소, 이 사이트가 하는 일 그대로)
 // 화면을 누르거나 아무 글쇠나 누르면 바로 끝난다.
 function Intro({ elements, onPhase }) {
-  const [phase, setPhase] = useState('wall') // wall → fly → done
+  const [phase, setPhase] = useState('ask') // ask(불편) → turn(원소로 바뀜) → fly(제자리로) → done
   const [boxes, setBoxes] = useState(null)
   const [view, setView] = useState({ w: 0, h: 0 })
   const cells = elements.slice(0, 7)
@@ -40,6 +41,11 @@ function Intro({ elements, onPhase }) {
       setPhase('done')
       onPhase('done')
     }
+    const turn = () => {
+      if (over) return
+      setPhase('turn')
+      timers.push(setTimeout(() => requestAnimationFrame(fly), 1150))
+    }
     const fly = () => {
       if (over) return
       setBoxes(measure(cells)) // 글꼴이 들어온 뒤의 진짜 자리
@@ -49,9 +55,9 @@ function Intro({ elements, onPhase }) {
     }
     // 글꼴이 들어와 자리가 정해진 뒤에 날린다 (너무 오래 기다리지는 않는다).
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
-    const hold = new Promise((resolve) => { timers.push(setTimeout(resolve, 1100)) })
-    const cap = new Promise((resolve) => { timers.push(setTimeout(resolve, 2300)) })
-    Promise.race([Promise.all([ready, hold]), cap]).then(() => requestAnimationFrame(fly))
+    const hold = new Promise((resolve) => { timers.push(setTimeout(resolve, 2100)) })
+    const cap = new Promise((resolve) => { timers.push(setTimeout(resolve, 3000)) })
+    Promise.race([Promise.all([ready, hold]), cap]).then(turn)
 
     window.addEventListener('pointerdown', finish)
     window.addEventListener('keydown', finish)
@@ -86,6 +92,8 @@ function Intro({ elements, onPhase }) {
     return { ...base, transform: `translate(${dx}px, ${dy}px) scale(${cover})`, clipPath: `inset(${cutY}px ${cutX}px)` }
   }
 
+  const cellFor = (i) => ({ left: (i % cols) * gw, top: Math.floor(i / cols) * gh, width: gw + 1, height: gh + 1, '--i': i })
+
   return (
     <div className={`intro is-${phase}`} aria-hidden="true">
       {cells.map((el, i) => (
@@ -98,6 +106,17 @@ function Intro({ elements, onPhase }) {
       <div className="intro-tile intro-logo" style={styleFor('logo', 7)}>
         <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-2 8 11-14h-8l2-8z" fill="#FF7A59" stroke="#1c1c1c" strokeWidth="1.6" strokeLinejoin="round" /></svg>
       </div>
+      {phase !== 'fly' && cells.map((el, i) => (
+        <div key={`pain${el.no}`} className="intro-pain" style={cellFor(i)}>
+          <span className="intro-pain-label">불편 {el.no}</span>
+          <span className="intro-pain-text">{el.pain || el.desc}</span>
+        </div>
+      ))}
+      {phase !== 'fly' && (
+        <div className="intro-pain intro-ask" style={cellFor(7)}>
+          <span className="intro-pain-text">교실에서 이런 불편,<br />겪어 보셨나요?</span>
+        </div>
+      )}
     </div>
   )
 }

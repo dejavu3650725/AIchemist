@@ -13,7 +13,7 @@ function ElementPanel({ el, period, isNewest, canManage, onEdit, onDelete }) {
 
   return (
     <aside className="panel" aria-live="polite">
-      <p className="panel-label">원소의 성질{isNewest ? ' · 가장 최근 원소' : ''}</p>
+      <p className="panel-label">{isNewest ? '가장 최근 원소' : '고른 원소'}</p>
       <div className="panel-card" key={el.no}>
         <div className="panel-img" style={{ background: el.bg, color: el.fg }}>
           {el.img
