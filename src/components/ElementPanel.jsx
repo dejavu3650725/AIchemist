@@ -48,6 +48,8 @@ function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onE
               </>
             )}
           </div>
+        </div>
+        <div className="panel-more">
           <dl className="sheet">
             <div><dt>{L.sNo}</dt><dd>{el.no}</dd></div>
             <div><dt>{L.sGroup}</dt><dd>{L.groupValue(group, el.familyLabel)}</dd></div>
