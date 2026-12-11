@@ -6,7 +6,7 @@
 // en: 영어로 볼 때 쓰는 이름과 문장.
 // hosts: 이 주소로 Firestore에 등록된 앱은 같은 원소로 보고 한 번만 보여 줍니다.
 // img: 사이트의 대표 그림을 읽어 오지 못할 때 쓰는 저장본입니다. 평소에는 각 사이트의 대표 그림(og:image)을
-//      api/site-meta.js가 읽어 와서 자동으로 바뀝니다. SEN SEL은 학생 이름이 보일 수 있어 저장본만 씁니다.
+//      api/site-meta.js가 읽어 와서 자동으로 바뀝니다. SEN SEL도 첫 화면(학생 이름이 없는 밤하늘) 그림을 대표 그림으로 내걸어 함께 따라옵니다.
 
 const clip = (image) => ({
   backgroundImage: image,

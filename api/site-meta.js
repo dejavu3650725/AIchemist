@@ -2,6 +2,7 @@
 // 각 사이트가 자기 대표 그림을 바꾸면 AIchemist에도 자동으로 반영된다.
 // 정해진 주소만 읽는다 (바깥에서 주소를 넘겨받지 않는다).
 const SITES = [
+  'https://senselsnu.vercel.app/',
   'https://backwardai.vercel.app/',
   'https://physical-ai-code-connect.vercel.app/',
   'https://discuss-board.vercel.app/',
