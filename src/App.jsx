@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { collection, getDocs, setDoc, deleteDoc, doc } from 'firebase/firestore'
 import { db } from './firebase'
 import initialApps from './data/apps.json'
 import Header from './components/Header'
 import AppGrid from './components/AppGrid'
+import PeriodicTable from './components/PeriodicTable'
+import { FAMILIES } from './data/elements'
+import { buildElements } from './lib/elements'
 import AdminModal from './components/AdminModal'
 import Footer from './components/Footer'
 import PolicyModal from './components/PolicyModal'
@@ -12,38 +15,10 @@ import './App.css'
 function App() {
   const [apps, setApps] = useState([])
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('전체 보기')
+  const [selectedCategory, setSelectedCategory] = useState('전체')
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false)
   const [editingApp, setEditingApp] = useState(null)
   const [activePolicy, setActivePolicy] = useState(null) // 'terms' | 'privacy' | null
-
-  const GNB_MENU = [
-    {
-      id: 'workspace',
-      title: '🧪 연구실 (Workspace)',
-      subMenus: ['학습지도', '생활지도']
-    },
-    {
-      id: 'library',
-      title: '📖 마법서 (Library)',
-      subMenus: ['에듀테크', '로봇']
-    },
-    {
-      id: 'gallery',
-      title: '💎 연금술 조합소 (Gallery)',
-      subMenus: ['수업&평가', '커뮤니티']
-    },
-    {
-      id: 'resources',
-      title: '🧰 도구함 (Resources)',
-      subMenus: ['교육과정 매핑', '개발자 매뉴얼']
-    },
-    {
-      id: 'mypage',
-      title: '⚙️ 설정 (My Page)',
-      subMenus: ['내 프로필', '문의하기']
-    }
-  ]
 
   // Load apps from Firestore on mount
   useEffect(() => {
@@ -77,12 +52,18 @@ function App() {
     fetchApps()
   }, [])
 
-  const filteredApps = apps.filter(app => {
-    const matchesCategory = selectedCategory === '전체 보기' || app.category === selectedCategory;
-    const matchesSearch = app.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          app.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesCategory && matchesSearch;
-  })
+  // 코드에 적힌 원소와 Firestore에 등록된 앱을 한 줄의 번호로 합친다
+  const elements = useMemo(() => buildElements(apps), [apps])
+
+  const query = searchQuery.trim().toLowerCase()
+  const matches = (el) => {
+    const inFamily = selectedCategory === '전체' || el.family === selectedCategory
+    const inSearch = !query ||
+      [el.name, el.desc, el.family, el.sym, ...(el.tags || [])].some((t) => (t || '').toLowerCase().includes(query))
+    return inFamily && inSearch
+  }
+  const shownElements = elements.filter(matches)
+  const showNext = selectedCategory === '전체' && !query && elements.length % 2 === 1
 
   // Gemini 비서(Vercel 서버리스 함수) 호출용 뼈대 함수
   const askGemini = async (promptText) => {
@@ -140,46 +121,67 @@ function App() {
 
   return (
     <div className="portal-container">
-      <Header 
-        searchQuery={searchQuery} 
-        setSearchQuery={setSearchQuery} 
-        onOpenAdmin={openAddModal} 
+      <Header
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        onOpenAdmin={openAddModal}
       />
-      
-      <main className="portal-main">
-        <aside className="portal-sidebar glass">
-          <nav>
-            <div className="sidebar-group">
-              <button 
-                className={`category-btn all-apps-btn ${selectedCategory === '전체 보기' ? 'active' : ''}`}
-                onClick={() => setSelectedCategory('전체 보기')}
-              >
-                🌌 전체 보기
-              </button>
-            </div>
-            
-            {GNB_MENU.map(menu => (
-              <div key={menu.id} className="sidebar-group">
-                <h3 className="sidebar-title">{menu.title}</h3>
-                <ul className="sidebar-submenu">
-                  {menu.subMenus.map(sub => (
-                    <li key={sub}>
-                      <button 
-                        className={`submenu-btn ${selectedCategory === sub ? 'active' : ''}`}
-                        onClick={() => setSelectedCategory(sub)}
-                      >
-                        {sub}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </aside>
 
-        <section className="portal-content">
-          <AppGrid apps={filteredApps} onEditApp={openEditModal} onDeleteApp={handleDeleteApp} />
+      <main>
+        <section id="top" className="hero">
+          <div className="hero-copy">
+            <p className="hero-tag up">교사가 만든 웹앱 실험실</p>
+            <h1 className="up" style={{ animationDelay: '.1s' }}>
+              <span>수업을 바꾸는</span>
+              <span><em>원소</em>를 모읍니다</span>
+            </h1>
+            <p className="hero-lead up" style={{ animationDelay: '.22s' }}>
+              교실에서 필요해서 직접 만든 웹앱을 한 칸씩 채워 갑니다. 칸을 누르면 바로 열립니다.
+            </p>
+            <div className="hero-cta up" style={{ animationDelay: '.34s' }}>
+              <a className="btn-main" href="#apps">원소 도감 보기</a>
+              <span className="hero-count"><b>{elements.length}</b>개의 원소</span>
+            </div>
+          </div>
+          <PeriodicTable elements={elements} isLit={matches} />
+        </section>
+
+        <section id="apps" className="book">
+          <div className="book-head">
+            <h2>원소 도감</h2>
+            <p>번호는 만든 순서, 족은 쓰임입니다. 새 앱은 다음 번호를 받습니다.</p>
+          </div>
+          <div className="chips">
+            {['전체', ...FAMILIES.map((f) => f.id)].map((label) => (
+              <button
+                key={label}
+                type="button"
+                className={`chip${selectedCategory === label ? ' is-on' : ''}`}
+                aria-pressed={selectedCategory === label}
+                onClick={() => setSelectedCategory(label)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <AppGrid
+            elements={shownElements}
+            nextNo={elements.length + 1}
+            showNext={showNext}
+            onEditApp={openEditModal}
+            onDeleteApp={handleDeleteApp}
+          />
+        </section>
+
+        <section className="maker">
+          <div className="maker-in">
+            <div>
+              <p className="maker-label">만든 사람</p>
+              <p className="maker-name">금정민</p>
+              <p className="maker-role">서울고덕초등학교 교사 · 서울특별시교육청 교사 개발자</p>
+            </div>
+            <p className="maker-line">교실에서 겪은 불편에서 시작합니다.<br />만든 것은 누구나 쓰도록 나눕니다.</p>
+          </div>
         </section>
       </main>
 

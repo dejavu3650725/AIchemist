@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { signInWithPopup } from 'firebase/auth'
 import { auth, googleProvider } from '../firebase'
+import { FAMILIES } from '../data/elements'
+import { familyOf, autoSymbol } from '../lib/elements'
 import './AdminModal.css'
 
 function AdminModal({ editingApp, onClose, onAdd, onEdit }) {
@@ -13,14 +15,16 @@ function AdminModal({ editingApp, onClose, onAdd, onEdit }) {
     description: editingApp.description,
     icon: editingApp.icon,
     url: editingApp.url,
-    category: editingApp.category || '학습지도',
+    category: familyOf(editingApp.category),
+    symbol: editingApp.symbol || '',
     tags: editingApp.tags.join(', ')
   } : {
     title: '',
     description: '',
     icon: '',
     url: '',
-    category: '학습지도',
+    category: FAMILIES[0].id,
+    symbol: '',
     tags: ''
   })
 
@@ -56,9 +60,10 @@ function AdminModal({ editingApp, onClose, onAdd, onEdit }) {
         ...editingApp,
         title: formData.title,
         description: formData.description,
-        icon: formData.icon || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=200&q=80',
+        icon: formData.icon || '',
         url: formData.url,
         category: formData.category,
+        symbol: formData.symbol.trim().slice(0, 2),
         tags: formData.tags.split(',').map(tag => tag.trim()).filter(Boolean)
       }
       onEdit(updatedApp)
@@ -67,9 +72,10 @@ function AdminModal({ editingApp, onClose, onAdd, onEdit }) {
         appId: `app-${Date.now()}`,
         title: formData.title,
         description: formData.description,
-        icon: formData.icon || 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=200&q=80',
+        icon: formData.icon || '',
         url: formData.url,
         category: formData.category,
+        symbol: formData.symbol.trim().slice(0, 2),
         tags: formData.tags.split(',').map(tag => tag.trim()).filter(Boolean)
       }
       onAdd(newApp)
@@ -128,21 +134,27 @@ function AdminModal({ editingApp, onClose, onAdd, onEdit }) {
               </div>
 
               <div className="form-group">
-                <label>카테고리</label>
+                <label>족 (쓰임)</label>
                 <select 
                   value={formData.category}
                   onChange={(e) => setFormData({...formData, category: e.target.value})}
                   required
                 >
-                  <option value="학습지도">학습지도</option>
-                  <option value="생활지도">생활지도</option>
-                  <option value="에듀테크">에듀테크</option>
-                  <option value="로봇">로봇</option>
-                  <option value="수업&평가">수업&평가</option>
-                  <option value="커뮤니티">커뮤니티</option>
-                  <option value="교육과정 매핑">교육과정 매핑</option>
-                  <option value="개발자 매뉴얼">개발자 매뉴얼</option>
+                  {FAMILIES.map((f, i) => (
+                    <option key={f.id} value={f.id}>{i + 1}족 {f.id} · {f.hint}</option>
+                  ))}
                 </select>
+              </div>
+
+              <div className="form-group">
+                <label>원소 기호 (선택, 두 글자까지)</label>
+                <input 
+                  type="text" 
+                  maxLength={2}
+                  value={formData.symbol}
+                  onChange={(e) => setFormData({...formData, symbol: e.target.value})}
+                  placeholder={formData.title ? `비워 두면 "${autoSymbol(formData.title)}"` : '예: Ab'}
+                />
               </div>
 
               <div className="form-group">

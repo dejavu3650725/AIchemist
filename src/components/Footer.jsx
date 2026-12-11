@@ -1,24 +1,17 @@
-import React from 'react';
-import './Footer.css';
+import React from 'react'
 
 function Footer({ onOpenPolicy }) {
   return (
-    <footer className="portal-footer">
-      <div className="footer-content">
-        <div className="footer-links">
-          <button className="footer-link" onClick={() => onOpenPolicy('terms')}>이용약관</button>
-          <span className="footer-divider">|</span>
-          <button className="footer-link bold" onClick={() => onOpenPolicy('privacy')}>개인정보처리방침</button>
-        </div>
-        <div className="footer-info">
-          <p>정보관리책임자: 금정민</p>
-        </div>
-        <div className="footer-copyright">
-          <p>&copy; 2026 서울고덕초등학교 금정민. All rights reserved.</p>
-        </div>
+    <footer className="ft">
+      <div className="ft-in">
+        <span>&copy; 2026 서울고덕초등학교 금정민 · 정보관리책임자: 금정민</span>
+        <span className="ft-links">
+          <button type="button" onClick={() => onOpenPolicy('terms')}>이용약관</button>
+          <button type="button" className="bold" onClick={() => onOpenPolicy('privacy')}>개인정보처리방침</button>
+        </span>
       </div>
     </footer>
-  );
+  )
 }
 
-export default Footer;
+export default Footer

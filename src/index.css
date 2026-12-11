@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap');
 
 :root {
   /* Brand & Accent (Lovable Style) */
@@ -31,7 +31,10 @@
   --shadow-focus: rgba(0, 0, 0, 0.1) 0px 4px 12px;
 
   /* Typography */
-  --font-family: 'Nunito', -apple-system, system-ui, sans-serif;
+  --font-family: 'Noto Sans KR', -apple-system, system-ui, sans-serif;
+  --font-latin: 'Space Grotesk', 'Noto Sans KR', sans-serif;
+  --ink: #1c1c1c;
+  --spark: #FF7A59;
   --transition-speed: 0.2s;
 }
 
@@ -47,6 +50,12 @@ body {
   color: var(--text-primary);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 /* Scrollbar */
