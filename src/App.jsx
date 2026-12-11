@@ -5,6 +5,8 @@ import initialApps from './data/apps.json'
 import Header from './components/Header'
 import AppGrid from './components/AppGrid'
 import PeriodicTable from './components/PeriodicTable'
+import Intro from './components/Intro'
+import Counter from './components/Counter'
 import { FAMILIES } from './data/elements'
 import { buildElements } from './lib/elements'
 import AdminModal from './components/AdminModal'
@@ -121,6 +123,7 @@ function App() {
 
   return (
     <div className="portal-container">
+      <Intro />
       <Header
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -130,17 +133,17 @@ function App() {
       <main>
         <section id="top" className="hero">
           <div className="hero-copy">
-            <p className="hero-tag up">교사가 만든 웹앱 실험실</p>
-            <h1 className="up" style={{ animationDelay: '.1s' }}>
-              <span>수업을 바꾸는</span>
-              <span><em>원소</em>를 모읍니다</span>
+            <p className="hero-tag up" style={{ animationDelay: '.95s' }}>교사가 만든 웹앱 실험실</p>
+            <h1>
+              <span className="slam" style={{ animationDelay: '1.05s' }}>수업을 바꾸는</span>
+              <span className="slam" style={{ animationDelay: '1.25s' }}><em>원소</em>를 모읍니다</span>
             </h1>
-            <p className="hero-lead up" style={{ animationDelay: '.22s' }}>
+            <p className="hero-lead up" style={{ animationDelay: '1.5s' }}>
               교실에서 필요해서 직접 만든 웹앱을 한 칸씩 채워 갑니다. 칸을 누르면 바로 열립니다.
             </p>
-            <div className="hero-cta up" style={{ animationDelay: '.34s' }}>
+            <div className="hero-cta up" style={{ animationDelay: '1.65s' }}>
               <a className="btn-main" href="#apps">원소 도감 보기</a>
-              <span className="hero-count"><b>{elements.length}</b>개의 원소</span>
+              <span className="hero-count"><Counter total={elements.length} />개의 원소</span>
             </div>
           </div>
           <PeriodicTable elements={elements} isLit={matches} />
