@@ -4,6 +4,7 @@ import { db } from './firebase'
 import initialApps from './data/apps.json'
 import Header from './components/Header'
 import ElementPanel from './components/ElementPanel'
+import Intro from './components/Intro'
 import PeriodicTable from './components/PeriodicTable'
 import { buildElements, layoutTable } from './lib/elements'
 import AdminModal from './components/AdminModal'
@@ -16,6 +17,7 @@ function App() {
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false)
   const [editingApp, setEditingApp] = useState(null)
   const [activePolicy, setActivePolicy] = useState(null) // 'terms' | 'privacy' | null
+  const [introPhase, setIntroPhase] = useState('wall') // 여는 장면: wall → fly → done
   const [isAdmin, setIsAdmin] = useState(false) // 이번 방문에서 구글 로그인을 마쳤는지
   const [liveSites, setLiveSites] = useState({})
 
@@ -154,7 +156,8 @@ function App() {
   }, [])
 
   return (
-    <div className="portal-container">
+    <div className={`portal-container intro-${introPhase}`}>
+      <Intro elements={elements} onPhase={setIntroPhase} />
       <Header count={elements.length} />
 
       <main id="top">
