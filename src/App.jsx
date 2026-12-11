@@ -171,12 +171,14 @@ function App() {
           </h1>
 
           <div className="lab">
-            <PeriodicTable elements={elements} selectedNo={selectedNo} onSelect={pick} />
+            <PeriodicTable elements={elements} selectedNo={selectedNo} onSelect={pick} bonded={selected && selected.el.bond ? selected.el.bond.with : []} />
             <div ref={panelRef} className="lab-side">
               <ElementPanel
                 el={selected ? selected.el : null}
                 period={selected ? selected.row + 1 : 0}
                 isNewest={pickedNo === null}
+                partners={selected && selected.el.bond ? elements.filter((x) => selected.el.bond.with.includes(x.sym)) : []}
+                onSelect={setPickedNo}
                 canManage={isAdmin}
                 onEdit={openEditModal}
                 onDelete={handleDeleteApp}

@@ -10,7 +10,7 @@ export const swapImage = (e, el) => {
 
 // 주기율표. 번호 = 만든 순서, 세로줄 = 족(쓰임), 가로줄 = 주기.
 // 칸을 누르면 바로 떠나지 않고, 옆 칸에 그 원소가 펼쳐진다.
-function PeriodicTable({ elements, selectedNo, onSelect }) {
+function PeriodicTable({ elements, selectedNo, onSelect, bonded = [] }) {
   const { placed, rows, lastCol } = layoutTable(elements)
   const nextNo = elements.length + 1
   const selected = placed.find((p) => p.el.no === selectedNo)
@@ -32,7 +32,7 @@ function PeriodicTable({ elements, selectedNo, onSelect }) {
           <button
             key={`e${el.no}`}
             type="button"
-            className={`pt-el${on ? ' is-on' : ''}`}
+            className={`pt-el${on ? ' is-on' : ''}${bonded.includes(el.sym) ? ' is-bond' : ''}`}
             aria-pressed={on}
             data-no={el.no}
             aria-label={`${el.no}번 ${el.name}, ${c + 1}족 ${el.family}, ${r + 1}주기`}
@@ -65,9 +65,25 @@ function PeriodicTable({ elements, selectedNo, onSelect }) {
         ))}
       </div>
       <div className="pt-grid">{grid}</div>
-      <p className="pt-rule">
-        번호는 만든 순서입니다. 쓰임이 닮은 원소는 같은 족에 서고, 지나온 족으로 돌아가면 새 주기가 시작됩니다. 점선 칸은 다음 원소의 자리입니다. 칸을 누르면 옆에 펼쳐지고, 아래로 내려가면 하나씩 나옵니다.
-      </p>
+      <div className="pt-key">
+        {elements[0] && (
+          <div className="key" aria-hidden="true">
+            <span className="key-cell" style={{ '--bg': elements[0].bg, color: elements[0].fg }}>
+              <span className="pt-no">{elements[0].no}</span>
+              <span className="key-sym" style={elements[0].symStyle}>{elements[0].sym}</span>
+              <span className="key-name">{elements[0].short}</span>
+            </span>
+            <span className="key-notes">
+              <span>원자 번호<i>만든 순서</i></span>
+              <span>원소 기호</span>
+              <span>이름</span>
+            </span>
+          </div>
+        )}
+        <p className="pt-rule">
+          쓰임이 닮은 원소는 같은 족에 서고, 지나온 족으로 돌아가면 새 주기가 시작됩니다. 점선 칸은 다음 원소의 자리입니다. 칸을 누르면 옆에 펼쳐집니다.
+        </p>
+      </div>
     </div>
   )
 }

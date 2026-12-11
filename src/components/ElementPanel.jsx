@@ -1,9 +1,10 @@
 import React from 'react'
 import { FAMILIES } from '../data/elements'
 import { swapImage } from './PeriodicTable'
+import Atom from './Atom'
 
 // 원소의 성질: 주기율표에서 고른 원소 하나를 펼쳐 보여 준다.
-function ElementPanel({ el, period, isNewest, canManage, onEdit, onDelete }) {
+function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onEdit, onDelete }) {
   if (!el) return null
   const group = FAMILIES.findIndex((f) => f.id === el.family) + 1
   const editable = canManage && el.source === 'db'
@@ -26,14 +27,8 @@ function ElementPanel({ el, period, isNewest, canManage, onEdit, onDelete }) {
               <span className="panel-tile-no">{el.no}</span>
               <span className="panel-tile-sym" style={el.symStyle}>{el.sym}</span>
             </span>
-            <div>
-              <h2>{el.name}</h2>
-              <p className="panel-facts">
-                <span>{group}족 {el.family}</span>
-                <span>{period}주기</span>
-                {el.made && <span>{el.made}</span>}
-              </p>
-            </div>
+            <h2>{el.name}</h2>
+            <Atom el={el} />
           </div>
           <p className="panel-desc">{el.desc}</p>
           <div className="panel-actions">
@@ -50,6 +45,25 @@ function ElementPanel({ el, period, isNewest, canManage, onEdit, onDelete }) {
               </>
             )}
           </div>
+          <dl className="sheet">
+            <div><dt>원자 번호</dt><dd>{el.no}</dd></div>
+            <div><dt>족</dt><dd>{group}족 {el.family}</dd></div>
+            <div><dt>주기</dt><dd>{period}주기</dd></div>
+            {el.made && <div><dt>합성</dt><dd>{el.made}</dd></div>}
+          </dl>
+          {partners.length > 0 && (
+            <div className="bond">
+              <span className="bond-label">결합</span>
+              <span className="bond-list">
+                {partners.map((p) => (
+                  <button key={p.no} type="button" className="bond-chip" style={{ '--bg': p.bg, color: p.fg }} onClick={() => onSelect(p.no)} aria-label={`${p.name} 보기`}>
+                    <span style={p.symStyle}>{p.sym}</span>
+                  </button>
+                ))}
+              </span>
+              <span className="bond-note">{el.bond.note}</span>
+            </div>
+          )}
         </div>
       </div>
     </aside>
