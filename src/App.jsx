@@ -173,6 +173,17 @@ function App() {
       const wide = box.getBoundingClientRect().width
       if (!wide) { h1.style.fontSize = ''; return }
       h1.style.fontSize = `${Math.min((h1.clientWidth / wide) * 100 * 0.97, 150).toFixed(1)}px`
+      // 주기율표 칸 크기: 제목 아래 남은 높이를 재서, 4주기까지 한 화면에 들어오는 크기로 정한다.
+      const hero = h1.closest('.hero')
+      const lab = hero.querySelector('.lab')
+      const heads = hero.querySelector('.pt-heads')
+      if (lab && heads && window.innerWidth > 900) {
+        const top = lab.getBoundingClientRect().top + window.scrollY
+        const room = window.innerHeight - top - heads.offsetHeight - 12 - 42 - 3 * 18 - 12
+        hero.style.setProperty('--tile', `${Math.max(70, Math.min(210, Math.floor(room / 3)))}px`)
+      } else {
+        hero.style.removeProperty('--tile')
+      }
     }
     fit()
     window.addEventListener('resize', fit)
@@ -188,10 +199,17 @@ function App() {
 
       <main id="top">
         <section className="hero">
-          <h1 ref={titleRef} className="up" style={{ animationDelay: '.08s' }}>
+          <h1 ref={titleRef}>
             <span className="fit">
-              <span className="ln">{L.title1}{L.title1 ? ' ' : ''}{!L.title1 && <em><span className="spec">{L.titleBlock}</span></em>}{L.title2a ? ` ${L.title2a}` : ''}</span>{' '}
-              <span className="ln">{L.title1 && <em><span className="spec">{L.titleBlock}</span></em>}{L.title2b}</span>
+              <span className="ln">
+                {L.title1 && <span className="w" style={{ '--w': 0 }}>{L.title1}</span>}
+                {!L.title1 && <em className="w wb" style={{ '--w': 0 }}><span className="spec">{L.titleBlock}</span></em>}
+                {L.title2a && <span className="w" style={{ '--w': 1 }}>{` ${L.title2a}`}</span>}
+              </span>{' '}
+              <span className="ln">
+                {L.title1 && <em className="w wb" style={{ '--w': 1 }}><span className="spec">{L.titleBlock}</span></em>}
+                <span className="w" style={{ '--w': 2 }}>{L.title2b}</span>
+              </span>
             </span>
           </h1>
 

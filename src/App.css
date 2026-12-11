@@ -87,16 +87,28 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hero { width: 100%; max-width: 1360px; margin: 0 auto; padding: 4px var(--pad) 76px; }
 .hero h1 { margin: 0 0 0 -0.035em; font-weight: 800; font-size: 7vw; line-height: 1.26; letter-spacing: -0.06em; }
 .fit { display: inline-block; white-space: nowrap; }
+/* 제목: 원소들이 제자리에 앉을 때, 낱말이 차례로 올라오고 "원소" 블록이 툭 떨어져 한 번 눌린다 */
+@keyframes word-in { from { opacity: 0; transform: translateY(0.32em); } to { opacity: 1; transform: none; } }
+@keyframes block-in {
+  0% { opacity: 0; transform: translateY(-0.55em) rotate(-4deg); box-shadow: 0 0.07em 0 #555552; }
+  46% { opacity: 1; transform: translateY(0.035em) rotate(0deg); box-shadow: 0 0 0 #555552; }
+  68% { transform: translateY(-0.075em); box-shadow: 0 0.11em 0 #555552; }
+  100% { opacity: 1; transform: translateY(-0.035em); box-shadow: 0 0.07em 0 #555552; }
+}
+.hero h1 .w { display: inline-block; white-space: pre; animation: word-in 0.7s var(--expo) both; animation-delay: calc(var(--t0, 0.1s) + var(--w) * 0.11s); }
+.hero h1 em.wb { animation: block-in 0.72s cubic-bezier(0.3, 0.6, 0.3, 1) both; animation-delay: calc(var(--t0, 0.1s) + var(--w) * 0.11s + 0.05s); }
+.intro-wall .hero h1 .w { animation-play-state: paused; }
+.intro-fly, .intro-done { --t0: 0.72s; }
 .hero h1 em {
   display: inline-block; font-style: normal;
   margin: 0 0.06em 0 0.02em; padding: 0 0.14em 0.02em; line-height: 1.12;
-  position: relative; overflow: hidden; isolation: isolate; color: #fff;
+  position: relative; isolation: isolate; color: #fff;
   background: #000; border-radius: 0.13em;
   box-shadow: 0 0.07em 0 #555552;
   transform: translateY(-0.035em);
 }
 /* "원소" 두 글자에는 일곱 원소의 색이 흐른다. 흰 글자 위에 색 판을 곱해 얹고, 그 판만 옆으로 민다. */
-.hero h1 em::after {
+.hero h1 em .spec::after {
   content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% + 2em);
   background: repeating-linear-gradient(90deg,
     #FFD43B 0 0.26em, #E5432D 0.26em 0.4em, #2F6BE0 0.4em 0.54em, #8ad000 0.54em 0.82em,
@@ -104,7 +116,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   mix-blend-mode: multiply; pointer-events: none;
   animation: spectrum 14s linear infinite; will-change: transform;
 }
-.spec { position: relative; }
+.spec { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; }
 .lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: clamp(28px, 4.4vw, 68px); align-items: start; margin-top: clamp(16px, 2.6vh, 30px); }
 
 /* ── 주기율표 ─────────────────────────── */
@@ -325,6 +337,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .up, .pt-el, .panel-card, .hero h1 em::after, .atom-shell, .panel-img img { animation: none !important; }
+  .up, .pt-el, .panel-card, .hero h1 em .spec::after, .hero h1 .w, .atom-shell, .panel-img img { animation: none !important; }
   .row { opacity: 1; transform: none; transition: none; }
 }
