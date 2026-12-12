@@ -382,3 +382,29 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @keyframes fx-film { from { transform: translateX(0); } to { transform: translateX(-90px); } }
 .fx-caret { animation: fx-caret .2s steps(1) .55s 2 both; }
 @keyframes fx-caret { 50% { opacity: 0; } }
+
+/* ── 상영 스크린 (Stage.jsx) — 불편 → 원소 → 실제 화면 ── */
+.panel-img { display: block; box-shadow: none; }
+.stage { position: absolute; inset: 0; overflow: hidden; border-radius: 12px; background: #111; color: #fff; container-type: inline-size; }
+.panel-img { position: relative; }
+.st-pain { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 2.2cqw; padding: 6cqw 7cqw; }
+.st-pain-k { font-size: 2.6cqw; font-weight: 700; color: var(--accent); letter-spacing: -.01em; animation: st-up .4s ease-out both; }
+.st-pain-t { font-size: 7.4cqw; font-weight: 800; line-height: 1.22; letter-spacing: -.05em; word-break: keep-all; animation: st-up .5s cubic-bezier(.2,.8,.2,1) .08s both; }
+.st-pain-t span { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 58% / 0% .12em; animation: st-strike .5s cubic-bezier(.6,0,.2,1) 1.05s forwards; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+@keyframes st-up { from { opacity: 0; transform: translateY(.4em); } }
+@keyframes st-strike { to { background-size: 100% .12em; } }
+.st-sym { position: absolute; inset: 0; background: var(--bg); animation: st-wipe .32s cubic-bezier(.7,0,.2,1) both; }
+@keyframes st-wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+.st-sym-g { position: absolute; left: 5cqw; bottom: 4cqw; font-size: 34cqw; font-weight: 800; line-height: .82; letter-spacing: -.07em; transform-origin: 0 100%; animation: reel-sym .5s cubic-bezier(.2,1.25,.3,1) .12s both; }
+.st-fx { position: absolute; left: 50%; right: 5%; top: 14%; bottom: 14%; }
+.st-fx.is-full { inset: 0; }
+.st-fx svg { width: 100%; height: 100%; display: block; }
+.st-shot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg); animation: st-shot .6s cubic-bezier(.7,0,.2,1) both; }
+@keyframes st-shot { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+.st-shot img { display: block; width: 100%; height: 100%; object-fit: cover; animation: st-zoom 7s ease-out both; }
+@keyframes st-zoom { from { transform: scale(1.09); } to { transform: scale(1); } }
+.st-ctl { position: absolute; left: 10px; bottom: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; border: 0; border-radius: 13px; background: rgba(17,17,17,.78); color: #fff; font: inherit; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; backdrop-filter: blur(6px); }
+.st-ctl:hover { background: #111; }
+.st-bar { position: absolute; left: 0; bottom: 0; z-index: 3; height: 3px; width: 100%; background: var(--accent); transform-origin: left; animation: st-bar linear both; }
+@keyframes st-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .stage *, .stage { animation: none !important; } }

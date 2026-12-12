@@ -1,12 +1,12 @@
 import React from 'react'
 import { FAMILIES } from '../data/elements'
-import { swapImage } from './PeriodicTable'
+import Stage from './Stage'
 import Atom, { shellsFor } from './Atom'
 import Spectrum from './Spectrum'
 import { useL } from '../i18n'
 
 // 원소의 성질: 주기율표에서 고른 원소 하나를 펼쳐 보여 준다.
-function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onEdit, onDelete }) {
+function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onEdit, onDelete, index = 0, total = 1, playing = false, onToggle }) {
   const L = useL()
   if (!el) return null
   const group = FAMILIES.findIndex((f) => f.id === el.family) + 1
@@ -17,13 +17,9 @@ function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onE
 
   return (
     <aside className="panel" aria-live="polite">
-      <p className="panel-label">{isNewest ? L.newest : L.picked}</p>
+      <p className="panel-label">{playing ? L.playing : isNewest ? L.newest : L.picked}</p>
       <div className="panel-card" key={el.no}>
-        <div className="panel-img" style={{ background: el.bg, color: el.fg }}>
-          {el.img
-            ? <img src={el.img} alt={L.shot(el.name)} onError={(e) => swapImage(e, el)} />
-            : <span className="panel-img-sym" style={el.symStyle}>{el.sym}</span>}
-        </div>
+        <div className="panel-img"><Stage el={el} index={index} total={total} playing={playing} onToggle={onToggle} /></div>
         <div className="panel-body">
           <div className="panel-head">
             <span className="panel-tile" style={{ '--bg': el.bg, color: el.fg }}>

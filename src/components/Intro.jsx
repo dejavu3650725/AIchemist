@@ -23,7 +23,7 @@ const measure = (cells) => {
  *  일곱 컷이 끝나면 모두 한 벽에 서고, 주기율표의 제자리로 날아간다. */
 const SHOT_MS = 680
 
-const FX = {
+export const FX = {
   Ss: (
     <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
       <path className="fx-draw" pathLength="1" d="M14 30 L34 18 L52 34 L72 22 L88 40 M52 34 L44 62 L66 74 L88 40 M44 62 L20 72" fill="none" stroke="#FFD43B" strokeWidth=".5" />

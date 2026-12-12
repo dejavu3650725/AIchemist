@@ -4,6 +4,7 @@ import { db } from './firebase'
 import initialApps from './data/apps.json'
 import Header from './components/Header'
 import ElementPanel from './components/ElementPanel'
+import { STAGE_MS } from './components/Stage'
 import Intro from './components/Intro'
 import ElementList from './components/ElementList'
 import PeriodicTable from './components/PeriodicTable'
@@ -96,7 +97,21 @@ function App() {
     const id = window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 4000 }) : setTimeout(load, 2500)
     return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id))
   }, [elements])
+  // 상영: 스크린이 저절로 다음 원소로 넘어간다. 원소를 직접 고르면 멈추고, 스크린의 단추로 다시 튼다.
+  const [playing, setPlaying] = useState(() => !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches))
+  const order = elements.map((el) => el.no)
+  useEffect(() => {
+    if (!playing || introPhase !== 'done' || order.length < 2) return undefined
+    const t = setTimeout(() => {
+      if (document.hidden) return
+      const i = order.indexOf(selectedNo)
+      setPickedNo(order[(i + 1) % order.length])
+    }, STAGE_MS)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, introPhase, selectedNo, order.length])
   const pick = (no) => {
+    setPlaying(false)
     setPickedNo(no)
     const el = elements.find((x) => x.no === no)
     if (el && window.history && window.history.replaceState) window.history.replaceState(null, '', `#${el.sym}`)
@@ -220,6 +235,10 @@ function App() {
                 el={selected ? selected.el : null}
                 period={selected ? selected.row + 1 : 0}
                 isNewest={pickedNo === null}
+                index={order.indexOf(selectedNo)}
+                total={order.length}
+                playing={playing && introPhase === 'done'}
+                onToggle={() => setPlaying((v) => !v)}
                 partners={selected && selected.el.bond ? elements.filter((x) => selected.el.bond.with.includes(x.sym)) : []}
                 onSelect={pick}
                 canManage={isAdmin}
