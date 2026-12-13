@@ -67,6 +67,8 @@ function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onE
               <span className="bond-note">{el.bond.note}</span>
             </div>
           )}
+          {/* 결합이 없는 원소도 같은 높이를 차지하게 해서, 원소가 바뀔 때 스크린 크기가 흔들리지 않게 한다 */}
+          {partners.length === 0 && <div className="bond is-empty" aria-hidden="true" />}
         </div>
       </div>
     </aside>

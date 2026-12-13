@@ -196,6 +196,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .spec-label { font-size: 12px; font-weight: 600; color: var(--mute); }
 .spec-bar { position: relative; flex: 1; height: 26px; overflow: hidden; background: #0c0c0c; border-radius: 6px; }
 .spec-bar i { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; }
+.bond.is-empty { display: none; }
+.st-shot-bg { display: none; }
 .bond { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; font-size: 14px; }
 .bond-label { font-size: 12px; font-weight: 600; color: var(--mute); }
 .bond-list { display: flex; gap: 8px; }
@@ -282,37 +284,55 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     .pt-el { padding: min(10px, calc(var(--tile) * 0.075)) min(12px, calc(var(--tile) * 0.09)); }
 }
 
-/* 넓은 화면: 상영 스크린이 주인공이다. 표 옆에 남는 폭을 스크린이 다 쓰고, 설명과 성질은 그 아래 두 칸으로 나란히 놓는다.
-   스크린 높이는 화면에 남은 높이(--room, App.jsx 가 잰다)에서 아래 설명 띠(--strip)를 뺀 만큼까지만 커진다. */
+/* 넓은 화면: 상영 스크린이 표 옆에 남는 폭을 다 쓰고, 이름·설명과 성질표는 그 아래 두 칸으로 나란히 놓는다.
+   설명 띠까지 한 화면에 다 보여야 하므로, 화면이 낮으면 스크린의 높이만 줄인다 (폭은 그대로, 실제 화면 그림은 잘리지 않게 안쪽에 맞춘다).
+   --room 은 표가 시작하는 곳부터 화면 아래까지의 높이, --strip 은 스크린 아래 설명 띠의 실제 높이 (둘 다 App.jsx 가 잰다). */
 @media (min-width: 901px) {
-  .hero { --strip: 218px; }
+  .hero { --strip: 214px; }
   .lab { gap: clamp(28px, 3.6vw, 56px); justify-content: flex-start; }
   .pt { max-width: 42%; }
-  .lab-side { flex: 1 1 0; min-width: 330px; max-width: calc((var(--room, 720px) - 50px - var(--strip)) * 1.905); margin-left: auto; }
-  .panel-card { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 30px; align-items: start; }
-  .panel-img { grid-column: 1 / -1; }
+  .lab-side { flex: 1 1 0; min-width: 330px; }
+  .panel { container-type: inline-size; }
+  .panel-card { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 0 28px; align-items: start; }
+  .panel-img { grid-column: 1 / -1; aspect-ratio: auto; height: min(calc(100cqw / 1.905), calc(var(--room, 720px) - 52px - var(--strip))); min-height: 150px; }
   .panel-body { grid-column: 1; padding-top: 16px; }
   .panel-more { grid-column: 2; padding-top: 16px; }
   .panel-more .sheet { margin-top: 0; }
-  .panel-desc { max-width: none; }
+  .panel-desc { max-width: none; min-height: 3.3em; }
+  .bond.is-empty { display: block; min-height: 36px; }
+  .stage { container-type: size; --u: min(1cqw, 1.905cqh); }
+  /* 스크린이 실제 화면 그림보다 납작할 때: 그림은 잘리지 않게 안쪽에 맞추고, 양옆은 같은 그림을 흐리게 깔아 채운다 */
+  .panel-img .st-shot { background: #0b0b0d; overflow: hidden; }
+  .panel-img .st-shot img { position: relative; object-fit: contain; }
+  .panel-img .st-shot img.st-shot-bg { position: absolute; inset: 0; object-fit: cover; filter: blur(26px) brightness(.55) saturate(1.2); transform: scale(1.25); animation: none; }
+  .st-pain { padding: calc(5 * var(--u)) calc(7 * var(--u)); }
 }
-/* 넓고 낮은 화면(노트북): 스크린을 먼저 키운다. 그 아래에는 이름·설명·여는 단추만 두고, 성질표와 스펙트럼은 그 밑으로 이어진다. */
+/* 넓고 낮은 화면(노트북): 같은 짜임에서 글과 여백을 조여 설명 띠를 낮춘다. 그만큼 스크린이 커진다. */
 @media (min-width: 901px) and (max-height: 820px) {
-  .hero { --strip: 136px; }
-  .panel-card { grid-template-columns: minmax(0, 1fr) auto; gap: 0 20px; }
-  .panel-body { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 20px; align-items: center; padding-top: 12px; }
-  .panel-head { grid-column: 1; gap: 12px; }
-  .panel-actions { grid-column: 2; grid-row: 1; margin-top: 0; }
-  .panel-desc { grid-column: 1 / -1; margin-top: 8px; font-size: 15px; line-height: 1.5; }
-  .panel-head h2 { font-size: clamp(20px, 1.9vw, 26px); }
-  .panel-body .atom { width: 52px; height: 52px; margin: -4px 0; }
-  .btn-main { height: 42px; }
-  .panel-more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding-top: 14px; }
-  .panel-more .sheet { flex: none; }
-  .panel-more .spec-row { flex: 1 1 200px; margin-top: 0; }
-  .panel-more .bond { flex: 1 1 100%; margin-top: 0; }
-  .sheet div { padding: 6px 12px 6px 0; margin-right: 12px; }
-  .sheet dd { font-size: 14.5px; }
+  .hero { --strip: 186px; }
+  .panel-body, .panel-more { padding-top: 12px; }
+  .panel-head { gap: 12px; }
+  .panel-head h2 { font-size: clamp(20px, 1.9vw, 25px); }
+  .panel-body .atom { width: 50px; height: 50px; margin: -4px 0; }
+  .panel-desc { margin-top: 8px; font-size: 14.5px; line-height: 1.5; min-height: 3em; }
+  .panel-actions { margin-top: 10px; }
+  .btn-main { height: 40px; }
+  .sheet div { padding: 5px 12px 5px 0; margin-right: 12px; }
+  .sheet dt { font-size: 11.5px; }
+  .sheet dd { font-size: 14px; }
+  .spec-row, .bond { margin-top: 9px; }
+  .bond { font-size: 13px; }
+  .bond.is-empty { min-height: 32px; }
+}
+/* 아주 낮은 화면: 스크린을 위에 두면 너무 납작해지므로, 스크린과 설명을 나란히 놓는다 (App.jsx 가 is-beside 를 붙인다). */
+@media (min-width: 901px) {
+  .hero.is-beside .panel-card { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 26px; }
+  .hero.is-beside .panel-img { grid-column: 1; grid-row: 1; height: auto; min-height: 0; aspect-ratio: 1200 / 630; }
+  .hero.is-beside .panel-body { grid-column: 2; grid-row: 1 / span 2; padding-top: 0; }
+  .hero.is-beside .panel-more { grid-column: 1; grid-row: 2; }
+  .hero.is-beside .panel-desc { min-height: 0; }
+  .hero.is-beside .bond.is-empty { display: none; }
+  .hero.is-beside .st-shot-bg { display: none; }
 }
 
 /* ── 좁은 화면 ─────────────────────────── */
@@ -378,17 +398,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 /* ── 상영 스크린 (Stage.jsx) — 불편 → 원소 → 실제 화면 ── */
 .panel-img { display: block; box-shadow: none; }
-.stage { position: absolute; inset: 0; overflow: hidden; border-radius: 12px; background: #111; color: #fff; container-type: inline-size; }
+.stage { position: absolute; inset: 0; overflow: hidden; border-radius: 12px; background: #111; color: #fff; container-type: inline-size; --u: 1cqw; }
 .panel-img { position: relative; }
-.st-pain { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 2.2cqw; padding: 6cqw 7cqw; }
-.st-pain-k { font-size: 2.6cqw; font-weight: 700; color: var(--accent); letter-spacing: -.01em; animation: st-up .4s ease-out both; }
-.st-pain-t { font-size: 7.4cqw; font-weight: 800; line-height: 1.22; letter-spacing: -.05em; word-break: keep-all; animation: st-up .5s cubic-bezier(.2,.8,.2,1) .08s both; }
+.st-pain { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(2.2 * var(--u)); padding: calc(6 * var(--u)) calc(7 * var(--u)); }
+.st-pain-k { font-size: calc(2.6 * var(--u)); font-weight: 700; color: var(--accent); letter-spacing: -.01em; animation: st-up .4s ease-out both; }
+.st-pain-t { font-size: calc(7.4 * var(--u)); font-weight: 800; line-height: 1.22; letter-spacing: -.05em; word-break: keep-all; animation: st-up .5s cubic-bezier(.2,.8,.2,1) .08s both; }
 .st-pain-t span { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 58% / 0% .12em; animation: st-strike .5s cubic-bezier(.6,0,.2,1) 1.05s forwards; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 @keyframes st-up { from { opacity: 0; transform: translateY(.4em); } }
 @keyframes st-strike { to { background-size: 100% .12em; } }
 .st-sym { position: absolute; inset: 0; background: var(--bg); animation: st-wipe .32s cubic-bezier(.7,0,.2,1) both; }
 @keyframes st-wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
-.st-sym-g { position: absolute; left: 5cqw; bottom: 4cqw; font-size: 34cqw; font-weight: 800; line-height: .82; letter-spacing: -.07em; transform-origin: 0 100%; animation: reel-sym .5s cubic-bezier(.2,1.25,.3,1) .12s both; }
+.st-sym-g { position: absolute; left: calc(5 * var(--u)); bottom: calc(4 * var(--u)); font-size: calc(34 * var(--u)); font-weight: 800; line-height: .82; letter-spacing: -.07em; transform-origin: 0 100%; animation: reel-sym .5s cubic-bezier(.2,1.25,.3,1) .12s both; }
 .st-fx { position: absolute; left: 50%; right: 5%; top: 14%; bottom: 14%; }
 .st-fx.is-full { inset: 0; }
 .st-fx svg { width: 100%; height: 100%; display: block; }
@@ -452,7 +472,7 @@ body { background: #0E0E10; }
 @keyframes st-burst { from { clip-path: circle(0% at 14% 86%); } to { clip-path: circle(150% at 14% 86%); } }
 .st-sym-g { animation: st-slam .46s cubic-bezier(.2, 1.35, .35, 1) .06s both; }
 @keyframes st-slam { 0% { transform: scale(2.6) rotate(-7deg); opacity: 0; filter: blur(10px); } 45% { opacity: 1; filter: blur(0); } 100% { transform: none; opacity: 1; filter: blur(0); } }
-.st-ring { position: absolute; left: 14%; bottom: 14%; width: 20cqw; height: 20cqw; margin: 0 0 -10cqw -10cqw; border-radius: 50%; border: .5cqw solid currentColor; opacity: 0; animation: st-ring .55s var(--out) .3s both; }
+.st-ring { position: absolute; left: calc(14 * var(--u)); bottom: calc(7.35 * var(--u)); width: calc(20 * var(--u)); height: calc(20 * var(--u)); margin: 0 0 calc(-10 * var(--u)) calc(-10 * var(--u)); border-radius: 50%; border: calc(.5 * var(--u)) solid currentColor; opacity: 0; animation: st-ring .55s var(--out) .3s both; }
 @keyframes st-ring { 0% { transform: scale(.3); opacity: .7; } 100% { transform: scale(3.4); opacity: 0; } }
 .stage.is-beat1 { animation: st-shake .3s linear .32s; }
 @keyframes st-shake { 0%, 100% { transform: none; } 20% { transform: translate(-0.5%, .7%); } 45% { transform: translate(.45%, -.5%); } 70% { transform: translate(-.25%, .3%); } }

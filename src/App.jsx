@@ -179,6 +179,7 @@ function App() {
 
   // 큰 제목을 화면 폭에 딱 맞춘다 (글꼴이 달라져도 넘치거나 모자라지 않게).
   const titleRef = useRef(null)
+  const stripRef = useRef({ key: '', max: 0, beside: false })
   useEffect(() => {
     const h1 = titleRef.current
     if (!h1) return undefined
@@ -202,9 +203,31 @@ function App() {
         hero.style.setProperty('--room', `${Math.round(window.innerHeight - top)}px`)
         const room = window.innerHeight - top - heads.offsetHeight - 12 - 42 - R * 18 - 12
         hero.style.setProperty('--tile', `${Math.max(84, Math.min(210, Math.floor(room / R)))}px`)
+        // 스크린 아래 설명 띠(이름·설명·성질표)의 실제 높이를 재서, 그 띠까지 한 화면에 다 보이도록 스크린 높이를 정한다.
+        // 같은 화면 크기에서는 지금까지 본 가장 높은 띠를 기준으로 삼아, 원소가 바뀌어도 스크린이 커졌다 작아졌다 하지 않는다.
+        const card = hero.querySelector('.panel-card')
+        const shot = hero.querySelector('.panel-img')
+        if (card && shot) {
+          const ready = !document.fonts || document.fonts.status === 'loaded'
+          const key = `${window.innerWidth}x${window.innerHeight}:${lang}:${ready}`
+          if (stripRef.current.key !== key) stripRef.current = { key, max: 0, beside: false }
+          const st = stripRef.current
+          // 띠의 높이는 스크린이 위에 있는 짜임에서 잰다. 한번 나란히 놓기로 한 화면 크기에서는 그대로 둔다 (원소마다 짜임이 바뀌면 안 된다).
+          if (!st.beside) {
+            hero.classList.remove('is-beside')
+            st.max = Math.max(st.max, Math.ceil(card.offsetHeight - shot.offsetHeight))
+            // 띠를 다 보여 주고 남는 높이가 너무 낮으면(가로가 세로의 세 배를 넘으면) 스크린과 설명을 나란히 놓는다.
+            const left = window.innerHeight - top - 52 - st.max
+            if (left < card.clientWidth / 3) st.beside = true
+          }
+          hero.classList.toggle('is-beside', st.beside)
+          hero.style.setProperty('--strip', `${st.max}px`)
+        }
       } else {
         hero.style.removeProperty('--tile')
         hero.style.removeProperty('--room')
+        hero.style.removeProperty('--strip')
+        hero.classList.remove('is-beside')
       }
     }
     fit()
@@ -212,7 +235,7 @@ function App() {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit)
     return () => window.removeEventListener('resize', fit)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang, table.rows])
+  }, [lang, table.rows, selectedNo])
 
   return (
     <LangContext.Provider value={L}>

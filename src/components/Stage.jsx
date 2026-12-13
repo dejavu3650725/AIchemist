@@ -42,6 +42,7 @@ function Stage({ el, index, total, playing, onToggle, live = true }) {
       )}
       {beat >= 2 && el.img && (
         <div className="st-shot">
+          <img className="st-shot-bg" src={el.img} alt="" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none' }} />
           <img src={el.img} alt={L.shot(el.name)} onError={(e) => swapImage(e, el)} />
         </div>
       )}
