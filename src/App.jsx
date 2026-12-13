@@ -98,6 +98,18 @@ function App() {
   const selectedNo = elements.some((el) => el.no === pickedNo) ? pickedNo : newestNo
   const selected = table.placed.find((p) => p.el.no === selectedNo)
   const panelRef = useRef(null)
+  // 만든 사람 칸이 화면에 들어오면 Au 카드가 한 번 뒤집혀 나온다.
+  const makerRef = useRef(null)
+  useEffect(() => {
+    const node = makerRef.current
+    if (!node) return undefined
+    if (!('IntersectionObserver' in window)) { node.classList.add('is-in'); return undefined }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting) { node.classList.add('is-in'); io.disconnect() } })
+    }, { rootMargin: '0px 0px -18% 0px' })
+    io.observe(node)
+    return () => io.disconnect()
+  }, [])
   // 원소를 바꿀 때 그림이 뚝 끊기지 않도록, 한가할 때 원소의 그림을 미리 받아 둔다.
   useEffect(() => {
     const load = () => elements.forEach((el) => { if (el.img) { const img = new Image(); img.src = el.img } })
@@ -299,7 +311,7 @@ function App() {
           <ElementList placed={table.placed} />
         </section>
 
-        <section className="maker">
+        <section id="maker" className="maker" ref={makerRef}>
           <div className="maker-in">
             <div>
               <p className="maker-label">{L.makerLabel}</p>
@@ -307,8 +319,8 @@ function App() {
                 <span className="au" aria-hidden="true"><span>79</span><b>Au</b><span>{L.gold}</span></span>
                 {L.makerName}
               </p>
-              {L.goldNote && <p className="maker-note">{L.goldNote}</p>}
               <p className="maker-role">{L.makerRole[0]}<br />{L.makerRole[1]}</p>
+              <p className="maker-note">{L.goldNote}</p>
             </div>
             <p className="maker-line">{L.makerLine[0]}<br />{L.makerLine[1]}</p>
           </div>
