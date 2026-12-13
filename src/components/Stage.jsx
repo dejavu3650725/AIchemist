@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { swapImage } from './PeriodicTable'
-import { FX } from './Intro'
+import { fxFor } from './Intro'
 import { useL } from '../i18n'
 
 // 상영 스크린: 고른 원소가 어떻게 생겨났는지를 세 박자로 보여 준다.
@@ -14,34 +14,35 @@ function Stage({ el, index, total, playing, onToggle, live = true }) {
   const [beat, setBeat] = useState(0)
   useEffect(() => {
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (still || !live) { setBeat(2); return undefined } // 여는 장면이 끝난 뒤에 첫 상영을 시작한다
-    setBeat(0)
-    const a = setTimeout(() => setBeat(1), BEAT[0])
-    const b = setTimeout(() => setBeat(2), BEAT[1])
+    if (still || !live) { setBeat(el.img ? 2 : 1); return undefined } // 여는 장면이 끝난 뒤에 첫 상영을 시작한다
+    // 불편 한 줄이 없는 원소는 ② 부터, 화면 그림이 없는 원소는 ② 에서 머문다.
+    const lead = el.pain ? BEAT[0] : 0
+    setBeat(el.pain ? 0 : 1)
+    const a = el.pain ? setTimeout(() => setBeat(1), lead) : null
+    const b = el.img ? setTimeout(() => setBeat(2), lead + BEAT[1] - BEAT[0]) : null
     return () => { clearTimeout(a); clearTimeout(b) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [el.no, live])
   const accent = (el.spectrum && el.spectrum[0]) || '#fff'
   return (
     <div className={`stage is-beat${beat}`} style={{ '--bg': el.bg, '--fg': el.fg, '--accent': accent }}>
-      <div className="st-pain" aria-hidden={beat !== 0}>
+      {el.pain && <div className="st-pain" aria-hidden={beat !== 0}>
         <span className="st-pain-k">{L.painNo(el.no)}</span>
         <span className="st-pain-t">
           {/* 낱말마다 가림막 아래에서 튀어 오르고, 줄이 낱말을 차례로 지나가며 그어진다 */}
-          {String(el.pain || el.desc).split(' ').map((w, i) => <span key={i} className="st-w" style={{ '--w': i }}><i>{w}</i></span>)}
+          {String(el.pain).split(' ').map((w, i) => <span key={i} className="st-w" style={{ '--w': i }}><i>{w}</i></span>)}
         </span>
-      </div>
+      </div>}
       {beat >= 1 && (
         <div className="st-sym" style={{ color: el.fg }}>
           <i className="st-ring" />
           <span className="st-sym-g" style={el.symStyle}>{el.sym}</span>
-          {FX[el.sym] && <div className={`st-fx${el.sym === 'Ss' ? ' is-full' : ''}`}>{FX[el.sym]}</div>}
+          <div className={`st-fx${el.sym === 'Ss' ? ' is-full' : ''}`}>{fxFor(el)}</div>
         </div>
       )}
-      {beat >= 2 && (
+      {beat >= 2 && el.img && (
         <div className="st-shot">
-          {el.img
-            ? <img src={el.img} alt={L.shot(el.name)} onError={(e) => swapImage(e, el)} />
-            : <span className="panel-img-sym" style={el.symStyle}>{el.sym}</span>}
+          <img src={el.img} alt={L.shot(el.name)} onError={(e) => swapImage(e, el)} />
         </div>
       )}
       <button type="button" className="st-ctl" onClick={onToggle} aria-label={playing ? L.pause : L.play} aria-pressed={playing}>

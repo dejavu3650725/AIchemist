@@ -71,7 +71,7 @@ function PeriodicTable({ elements, selectedNo, onSelect, bonded = [] }) {
       } else if (isOpen(r, c)) {
         grid.push(<div key={`o${r}-${c}`} className={`pt-open${openRow ? ' is-slim' : ''}`} aria-hidden="true">{ekaFor(c) || nextNo}</div>)
       } else {
-        grid.push(<div key={`v${r}-${c}`} className="pt-void" aria-hidden="true" />)
+        grid.push(<div key={`v${r}-${c}`} className={`pt-void${openRow ? ' is-slim' : ''}`} aria-hidden="true" />)
       }
     }
   }

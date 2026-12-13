@@ -66,7 +66,24 @@ export const FX = {
   ),
 }
 
-// 들어오자마자: 교실의 불편 일곱 가지가 화면에 놓이고, 하나씩 걷히면 그 불편에서 나온 원소가 드러난다.
+// 손으로 그린 동작이 없는 원소는 원자 궤도가 그려지고 전자가 번호만큼 찍힌다 (색은 그 원소의 첫 스펙트럼 색).
+export const fxFor = (el) => {
+  if (FX[el.sym]) return FX[el.sym]
+  const dots = Math.min(10, Math.max(3, el.no || 3))
+  const at = (k) => { const a = (k / dots) * Math.PI * 2 + 0.6; const r = k % 2 ? [38, 13] : [24, 22]; return [50 + r[0] * Math.cos(a), 30 + r[1] * Math.sin(a)] }
+  return (
+    <svg viewBox="0 0 100 60" style={{ color: 'var(--accent)' }}>
+      <ellipse className="fx-draw" pathLength="1" cx="50" cy="30" rx="38" ry="13" fill="none" stroke="currentColor" strokeWidth=".7" />
+      <ellipse className="fx-draw" pathLength="1" cx="50" cy="30" rx="24" ry="22" fill="none" stroke="currentColor" strokeWidth=".7" opacity=".55" />
+      <circle className="fx-pop" style={{ '--k': 0 }} cx="50" cy="30" r="4.2" fill="currentColor" />
+      {Array.from({ length: dots }, (_, k) => { const [x, y] = at(k); return <circle key={k} className="fx-pop" style={{ '--k': k + 2 }} cx={x} cy={y} r="1.7" fill="currentColor" /> })}
+    </svg>
+  )
+}
+
+// 들어오자마자: 교실의 불편이 화면에 놓이고, 하나씩 걷히면 그 불편에서 나온 원소가 드러난다.
+// 원소가 늘면 벽의 줄이 늘어난다. 마지막 물음 칸이 줄의 남은 자리를 채워서 빈칸이 생기지 않는다.
+// 불편 한 줄(pain)이 없는 원소는 벽에 서지 않고, 표가 드러날 때 제자리에서 나타난다.
 // 그 원소들이 주기율표의 제자리로 날아가 앉는다. (불편 → 원소, 이 사이트가 하는 일 그대로)
 // 화면을 누르거나 아무 글쇠나 누르면 바로 끝난다.
 function Intro({ elements, selectedNo, onPhase }) {
@@ -74,7 +91,11 @@ function Intro({ elements, selectedNo, onPhase }) {
   const [phase, setPhase] = useState('ask') // ask(불편) → turn(원소로 바뀜) → fly(제자리로) → done
   const [boxes, setBoxes] = useState(null)
   const [view, setView] = useState({ w: 0, h: 0 })
-  const cells = elements.slice(0, 7)
+  const cols = typeof window !== 'undefined' && window.innerWidth <= 640 ? 2 : 4
+  // 벽이 감당하는 칸 수: 넓은 화면 4x4, 좁은 화면 2x6. 물음 칸 하나를 빼고 원소를 세운다.
+  const cells = elements.filter((el) => el.pain).slice(0, (cols === 2 ? 12 : 16) - 1)
+  const n = cells.length
+  const rows = Math.ceil((n + 1) / cols)
 
   useLayoutEffect(() => {
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -133,10 +154,10 @@ function Intro({ elements, selectedNo, onPhase }) {
 
   if (phase === 'done' || !boxes) return null
 
-  const cols = view.w <= 640 ? 2 : 4
-  const rows = 8 / cols
   const gw = view.w / cols
   const gh = view.h / rows
+  // i 번째 칸의 자리. 물음 칸(n 번째)은 그 줄의 끝까지 넓게 쓴다.
+  const slot = (i) => ({ x: (i % cols) * gw, y: Math.floor(i / cols) * gh, w: i === n ? gw * (cols * rows - n) : gw, h: gh })
 
   // 칸은 처음부터 제자리에 있고, 벽일 때만 크게 부풀려 화면의 한 구역을 덮는다.
   const styleFor = (key, i) => {
@@ -144,18 +165,21 @@ function Intro({ elements, selectedNo, onPhase }) {
     if (!box) return { display: 'none' }
     const base = { left: box.left, top: box.top, width: box.width, height: box.height, padding: box.pad, '--i': i }
     if (phase === 'fly') return { ...base, transform: 'none', clipPath: 'inset(-4px -4px -12px -4px)' }
-    const cover = Math.max(gw / box.width, gh / box.height) * 1.012
-    const dx = (i % cols) * gw + gw / 2 - (box.left + box.width / 2)
-    const dy = Math.floor(i / cols) * gh + gh / 2 - (box.top + box.height / 2)
-    const cutX = (box.width - gw / cover) / 2
-    const cutY = (box.height - gh / cover) / 2
+    const s = slot(i)
+    const cover = Math.max(s.w / box.width, s.h / box.height) * 1.012
+    const dx = s.x + s.w / 2 - (box.left + box.width / 2)
+    const dy = s.y + s.h / 2 - (box.top + box.height / 2)
+    const cutX = (box.width - s.w / cover) / 2
+    const cutY = (box.height - s.h / cover) / 2
     return { ...base, transform: `translate(${dx}px, ${dy}px) scale(${cover})`, clipPath: `inset(${cutY}px ${cutX}px)` }
   }
 
-  const cellFor = (i) => ({ left: (i % cols) * gw, top: Math.floor(i / cols) * gh, width: gw + 1, height: gh + 1, '--i': i })
+  const cellFor = (i) => { const s = slot(i); return { left: s.x, top: s.y, width: s.w + 1, height: s.h + 1, '--i': i } }
+  // 칸이 많아져도 걷히고 날아가는 데 걸리는 시간은 일곱 칸일 때와 같게 한다.
+  const pace = Math.min(1, 7 / Math.max(1, n))
 
   return (
-    <div className={`intro is-${phase}`} aria-hidden="true">
+    <div className={`intro is-${phase}`} aria-hidden="true" style={{ '--rows': rows, '--pace': pace }}>
       {cells.map((el, i) => (
         <div key={el.no} className={`intro-tile${el.no === selectedNo ? ' is-on' : ''}`} style={{ '--bg': el.bg, color: el.fg, ...styleFor(el.no, i) }}>
           <span className="pt-no" style={{ fontSize: boxes[el.no] && boxes[el.no].fNo }}>{el.no}</span>
@@ -163,17 +187,17 @@ function Intro({ elements, selectedNo, onPhase }) {
           <span className="pt-name" style={{ fontSize: boxes[el.no] && boxes[el.no].fName }}>{el.short}</span>
         </div>
       ))}
-      <div className="intro-tile intro-logo" style={styleFor('logo', 7)}>
+      <div className="intro-tile intro-logo" style={styleFor('logo', n)}>
         <span>AI</span>
       </div>
       {phase !== 'fly' && cells.map((el, i) => (
         <div key={`pain${el.no}`} className="intro-pain" style={cellFor(i)}>
           <span className="intro-pain-label">{L.painNo(el.no)}</span>
-          <span className="intro-pain-text">{el.pain || el.desc}</span>
+          <span className="intro-pain-text">{el.pain}</span>
         </div>
       ))}
       {phase !== 'fly' && (
-        <div className="intro-pain intro-ask" style={cellFor(7)}>
+        <div className="intro-pain intro-ask" style={cellFor(n)}>
           <span className="intro-pain-text">{L.ask[0]}<br />{L.ask[1]}</span>
         </div>
       )}

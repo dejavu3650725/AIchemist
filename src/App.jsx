@@ -91,7 +91,7 @@ function App() {
   const selectedNo = elements.some((el) => el.no === pickedNo) ? pickedNo : newestNo
   const selected = table.placed.find((p) => p.el.no === selectedNo)
   const panelRef = useRef(null)
-  // 원소를 바꿀 때 그림이 뚝 끊기지 않도록, 한가할 때 일곱 그림을 미리 받아 둔다.
+  // 원소를 바꿀 때 그림이 뚝 끊기지 않도록, 한가할 때 원소의 그림을 미리 받아 둔다.
   useEffect(() => {
     const load = () => elements.forEach((el) => { if (el.img) { const img = new Image(); img.src = el.img } })
     const id = window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 4000 }) : setTimeout(load, 2500)
@@ -188,14 +188,16 @@ function App() {
       const wide = box.getBoundingClientRect().width
       if (!wide) { h1.style.fontSize = ''; return }
       h1.style.fontSize = `${Math.min((h1.clientWidth / wide) * 100 * 0.97, 150).toFixed(1)}px`
-      // 주기율표 칸 크기: 제목 아래 남은 높이를 재서, 4주기까지 한 화면에 들어오는 크기로 정한다.
+      // 주기율표 칸 크기: 제목 아래 남은 높이를 재서, 표가 한 화면에 들어오는 크기로 정한다.
       const hero = h1.closest('.hero')
       const lab = hero.querySelector('.lab')
       const heads = hero.querySelector('.pt-heads')
       if (lab && heads && window.innerWidth > 900) {
         const top = lab.getBoundingClientRect().top + window.scrollY
-        const room = window.innerHeight - top - heads.offsetHeight - 12 - 42 - 3 * 18 - 12
-        hero.style.setProperty('--tile', `${Math.max(70, Math.min(210, Math.floor(room / 3)))}px`)
+        // 주기가 늘면 그 줄 수로 나눈다. 칸이 84px 보다 작아지지는 않게 하고, 그 뒤로는 표가 화면 아래로 이어진다.
+        const R = Math.max(3, table.rows)
+        const room = window.innerHeight - top - heads.offsetHeight - 12 - 42 - R * 18 - 12
+        hero.style.setProperty('--tile', `${Math.max(84, Math.min(210, Math.floor(room / R)))}px`)
       } else {
         hero.style.removeProperty('--tile')
       }
@@ -204,7 +206,8 @@ function App() {
     window.addEventListener('resize', fit)
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit)
     return () => window.removeEventListener('resize', fit)
-  }, [lang])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, table.rows])
 
   return (
     <LangContext.Provider value={L}>
@@ -213,7 +216,7 @@ function App() {
       <Header count={elements.length} onSwitchLang={switchLang} />
 
       <main id="top">
-        <section className="hero">
+        <section className="hero" style={{ '--rows': Math.max(3, table.rows) }}>
           <h1 ref={titleRef}>
             <span className="fit">
               <span className="ln">
