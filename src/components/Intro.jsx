@@ -159,20 +159,34 @@ function Intro({ elements, selectedNo, onPhase }) {
   // i 번째 칸의 자리. 물음 칸(n 번째)은 그 줄의 끝까지 넓게 쓴다.
   const slot = (i) => ({ x: (i % cols) * gw, y: Math.floor(i / cols) * gh, w: i === n ? gw * (cols * rows - n) : gw, h: gh })
 
-  // 칸은 처음부터 제자리에 있고, 벽일 때만 크게 부풀려 화면의 한 구역을 덮는다.
-  const styleFor = (key, i) => {
+  // 칸은 벽을 덮는 큰 크기로 그려 두고, 날아갈 때 줄어들며 제자리에 앉는다.
+  // (작게 그려서 늘리면 뒤집히고 날아가는 동안 글자가 깨진다. 크게 그려서 줄이면 언제나 또렷하다.)
+  const px = (v, k) => (v ? `${(parseFloat(v) * k).toFixed(2)}px` : undefined)
+  const geo = (key, i) => {
     const box = boxes[key]
-    if (!box) return { display: 'none' }
-    const base = { left: box.left, top: box.top, width: box.width, height: box.height, padding: box.pad, '--i': i }
-    if (phase === 'fly') return { ...base, transform: 'none', clipPath: 'inset(-48px)' }
+    if (!box) return null
     const s = slot(i)
-    const cover = Math.max(s.w / box.width, s.h / box.height) * 1.012
-    const dx = s.x + s.w / 2 - (box.left + box.width / 2)
-    const dy = s.y + s.h / 2 - (box.top + box.height / 2)
-    const cutX = (box.width - s.w / cover) / 2
-    const cutY = (box.height - s.h / cover) / 2
-    return { ...base, transform: `translate(${dx}px, ${dy}px) scale(${cover}) perspective(${Math.round(1400 / cover)}px) rotateX(var(--rx, 0deg))`, clipPath: `inset(${cutY}px ${cutX}px)` }
+    const k = Math.max(s.w / box.width, s.h / box.height) * 1.012 // 벽의 한 구역을 덮는 배율
+    const W = box.width * k
+    const H = box.height * k
+    const cx = s.x + s.w / 2
+    const cy = s.y + s.h / 2
+    return { box, s, k, W, H, cx, cy }
   }
+  const styleFor = (key, i) => {
+    const g = geo(key, i)
+    if (!g) return { display: 'none' }
+    const { box, s, k, W, H, cx, cy } = g
+    const pad = String(box.pad || '0px').split(' ').map((v) => px(v, k)).join(' ')
+    const base = { left: cx - W / 2, top: cy - H / 2, width: W, height: H, padding: pad, '--i': i, '--k': k }
+    if (phase === 'fly') {
+      const dx = box.left + box.width / 2 - cx
+      const dy = box.top + box.height / 2 - cy
+      return { ...base, transform: `translate(${dx}px, ${dy}px) scale(${1 / k})`, clipPath: `inset(${-48 * k}px)` }
+    }
+    return { ...base, transform: 'perspective(1400px) rotateX(var(--rx, 0deg))', clipPath: `inset(${(H - s.h) / 2}px ${(W - s.w) / 2}px)` }
+  }
+  const fontFor = (key, i, f) => { const g = geo(key, i); return g ? px(f, g.k) : undefined }
 
   const cellFor = (i) => { const s = slot(i); return { left: s.x, top: s.y, width: s.w + 1, height: s.h + 1, '--i': i } }
   // 칸이 많아져도 걷히고 날아가는 데 걸리는 시간은 일곱 칸일 때와 같게 한다.
@@ -182,9 +196,9 @@ function Intro({ elements, selectedNo, onPhase }) {
     <div className={`intro is-${phase}`} aria-hidden="true" style={{ '--rows': rows, '--pace': pace }}>
       {cells.map((el, i) => (
         <div key={el.no} className={`intro-tile${el.no === selectedNo ? ' is-on' : ''}`} style={{ '--bg': el.bg, color: el.fg, ...styleFor(el.no, i) }}>
-          <span className="pt-no" style={{ fontSize: boxes[el.no] && boxes[el.no].fNo }}>{el.no}</span>
-          <span className="pt-sym" style={{ ...el.symStyle, fontSize: boxes[el.no] && boxes[el.no].fSym }}>{el.sym}</span>
-          <span className="pt-name" style={{ fontSize: boxes[el.no] && boxes[el.no].fName }}>{el.short}</span>
+          <span className="pt-no" style={{ fontSize: boxes[el.no] && fontFor(el.no, i, boxes[el.no].fNo) }}>{el.no}</span>
+          <span className="pt-sym" style={{ ...el.symStyle, fontSize: boxes[el.no] && fontFor(el.no, i, boxes[el.no].fSym) }}>{el.sym}</span>
+          <span className="pt-name" style={{ fontSize: boxes[el.no] && fontFor(el.no, i, boxes[el.no].fName) }}>{el.short}</span>
         </div>
       ))}
       <div className="intro-tile intro-logo" style={styleFor('logo', n)}>
