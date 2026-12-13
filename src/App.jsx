@@ -259,7 +259,7 @@ function App() {
   return (
     <LangContext.Provider value={L}>
     <div className={`portal-container intro-${introPhase} lang-${lang}`}>
-      <Intro elements={elements} selectedNo={selectedNo} onPhase={setIntroPhase} />
+      <Intro placed={table.placed} elements={elements} selectedNo={selectedNo} onPhase={setIntroPhase} />
       <Header count={elements.length} onSwitchLang={switchLang} />
 
       <main id="top">

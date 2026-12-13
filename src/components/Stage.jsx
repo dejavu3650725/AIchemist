@@ -4,42 +4,41 @@ import { fxFor } from './Intro'
 import { useL } from '../i18n'
 
 // 상영 스크린: 고른 원소가 어떻게 생겨났는지를 세 박자로 보여 준다.
-//  ① 불편 한 줄이 크게 뜨고 줄이 그어진다  ② 그 자리에 원소가 찍히고, 하는 일이 한 동작으로 지나간다  ③ 실제 화면이 들어와 천천히 다가온다
+//  ① 원소 기호가 크게 찍히고, 하는 일이 한 동작으로 지나간다  ② 그 원소가 지운 불편 한 줄이 뜨고 줄이 그어진다  ③ 실제 화면이 들어와 천천히 다가온다
+// 여는 장면 동안과 첫 화면에서는 ① 에 서 있는다 — 처음 보이는 것은 영상이 아니라 원소 기호다.
 // 저절로 다음 원소로 넘어간다(App 의 autoplay). 누르면 멈추고, 다시 누르면 이어서 튼다.
 export const STAGE_MS = 6200
-const BEAT = [1350, 2450] // ② 가 시작하는 때, ③ 이 시작하는 때
+const BEAT = [1500, 3050] // ② 가 시작하는 때, ③ 이 시작하는 때
 
 function Stage({ el, index, total, playing, onToggle, live = true }) {
   const L = useL()
   const [beat, setBeat] = useState(0)
   useEffect(() => {
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (still || !live) { setBeat(el.img ? 2 : 1); return undefined } // 여는 장면이 끝난 뒤에 첫 상영을 시작한다
-    // 불편 한 줄이 없는 원소는 ② 부터, 화면 그림이 없는 원소는 ② 에서 머문다.
-    const lead = el.pain ? BEAT[0] : 0
-    setBeat(el.pain ? 0 : 1)
-    const a = el.pain ? setTimeout(() => setBeat(1), lead) : null
-    const b = el.img ? setTimeout(() => setBeat(2), lead + BEAT[1] - BEAT[0]) : null
+    if (still) { setBeat(el.img ? 2 : 0); return undefined }
+    setBeat(0)
+    if (!live) return undefined // 여는 장면이 끝난 뒤에 첫 상영을 시작한다
+    // 불편 한 줄이 없는 원소는 기호에서 바로 화면으로 넘어간다. 화면 그림이 없는 원소는 불편 한 줄에서 머문다.
+    const a = el.pain ? setTimeout(() => setBeat(1), BEAT[0]) : null
+    const b = el.img ? setTimeout(() => setBeat(2), el.pain ? BEAT[1] : BEAT[0]) : null
     return () => { clearTimeout(a); clearTimeout(b) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [el.no, live])
   const accent = (el.spectrum && el.spectrum[0]) || '#fff'
   return (
     <div className={`stage is-beat${beat}`} style={{ '--bg': el.bg, '--fg': el.fg, '--accent': accent }}>
-      {el.pain && <div className="st-pain" aria-hidden={beat !== 0}>
+      <div className="st-sym" style={{ color: el.fg }}>
+        <i className="st-ring" />
+        <span className="st-sym-g" style={el.symStyle}>{el.sym}</span>
+        <div className={`st-fx${el.sym === 'Ss' ? ' is-full' : ''}`}>{fxFor(el)}</div>
+      </div>
+      {beat >= 1 && el.pain && <div className="st-pain" aria-hidden={beat !== 1}>
         <span className="st-pain-k">{L.painNo(el.no)}</span>
         <span className="st-pain-t">
           {/* 낱말마다 가림막 아래에서 튀어 오르고, 줄이 낱말을 차례로 지나가며 그어진다 */}
           {String(el.pain).split(' ').map((w, i) => <span key={i} className="st-w" style={{ '--w': i }}><i>{w}</i></span>)}
         </span>
       </div>}
-      {beat >= 1 && (
-        <div className="st-sym" style={{ color: el.fg }}>
-          <i className="st-ring" />
-          <span className="st-sym-g" style={el.symStyle}>{el.sym}</span>
-          <div className={`st-fx${el.sym === 'Ss' ? ' is-full' : ''}`}>{fxFor(el)}</div>
-        </div>
-      )}
       {beat >= 2 && el.img && (
         <div className="st-shot">
           <img className="st-shot-bg" src={el.img} alt="" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none' }} />

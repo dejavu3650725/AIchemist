@@ -1,6 +1,9 @@
 import React, { useLayoutEffect, useState } from 'react'
 import { useL } from '../i18n'
 
+// 원소 벽이 다 뒤집힌 뒤 그대로 서 있는 시간. 기호가 한 번 읽히고 나서 흩어진다.
+const WALL_HOLD = 1050
+
 const measure = (cells) => {
   const boxes = {}
   cells.forEach((el) => {
@@ -86,7 +89,7 @@ export const fxFor = (el) => {
 // 불편 한 줄(pain)이 없는 원소는 벽에 서지 않고, 표가 드러날 때 제자리에서 나타난다.
 // 그 원소들이 주기율표의 제자리로 날아가 앉는다. (불편 → 원소, 이 사이트가 하는 일 그대로)
 // 화면을 누르거나 아무 글쇠나 누르면 바로 끝난다.
-function Intro({ elements, selectedNo, onPhase }) {
+function Intro({ elements, placed = [], selectedNo, onPhase }) {
   const L = useL()
   const [phase, setPhase] = useState('ask') // ask(불편) → turn(원소로 바뀜) → fly(제자리로) → done
   const [boxes, setBoxes] = useState(null)
@@ -95,7 +98,35 @@ function Intro({ elements, selectedNo, onPhase }) {
   // 벽이 감당하는 칸 수: 넓은 화면 4x4, 좁은 화면 2x6. 물음 칸 하나를 빼고 원소를 세운다.
   const cells = elements.filter((el) => el.pain).slice(0, (cols === 2 ? 12 : 16) - 1)
   const n = cells.length
-  const rows = Math.ceil((n + 1) / cols)
+  // 넓은 화면에서는 벽을 주기율표와 같은 짜임(4족 × 주기)으로 세운다. 그러면 날아갈 때 카드들이 서로 엇갈리지 않고,
+  // 벽 전체가 한 덩어리로 줄어들어 표 자리에 앉는다. 빈칸 가운데 가장 긴 가로 줄에 물음을 놓는다.
+  const lay = (() => {
+    if (cols !== 4) return null
+    const at = {}
+    placed.forEach((p) => { at[p.el.no] = p })
+    if (!cells.every((el) => at[el.no])) return null
+    const R = Math.max(1, ...placed.map((p) => p.row + 1))
+    const taken = new Set(placed.map((p) => `${p.row},${p.col}`))
+    let run = null
+    for (let r = 0; r < R; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (taken.has(`${r},${c}`)) continue
+        let len = 0
+        while (c + len < 4 && !taken.has(`${r},${c + len}`)) len++
+        if (!run || len >= run.len) run = { r, c, len }
+        c += len
+      }
+    }
+    if (!run) return null
+    const blanks = []
+    for (let r = 0; r < R; r++) for (let c = 0; c < 4; c++) {
+      if (taken.has(`${r},${c}`)) continue
+      if (r === run.r && c >= run.c && c < run.c + run.len) continue
+      blanks.push({ r, c })
+    }
+    return { at, R, run, blanks }
+  })()
+  const rows = lay ? lay.R : Math.ceil((n + 1) / cols)
 
   useLayoutEffect(() => {
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -125,14 +156,14 @@ function Intro({ elements, selectedNo, onPhase }) {
     const turn = () => {
       if (over) return
       setPhase('turn')
-      timers.push(setTimeout(() => requestAnimationFrame(fly), Math.round(70 * Math.min(1, 7 / Math.max(1, cells.length)) * (cells.length + 1) + 470)))
+      timers.push(setTimeout(() => requestAnimationFrame(fly), Math.round(70 * Math.min(1, 7 / Math.max(1, cells.length)) * (cells.length + 1) + 630 + WALL_HOLD)))
     }
     const fly = () => {
       if (over) return
       setBoxes(measure(cells)) // 글꼴이 들어온 뒤의 진짜 자리
       setPhase('fly')
       onPhase('fly')
-      timers.push(setTimeout(finish, 1800))
+      timers.push(setTimeout(finish, 1250))
     }
     // 글꼴이 들어와 자리가 정해진 뒤에 날린다 (너무 오래 기다리지는 않는다).
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
@@ -157,7 +188,14 @@ function Intro({ elements, selectedNo, onPhase }) {
   const gw = view.w / cols
   const gh = view.h / rows
   // i 번째 칸의 자리. 물음 칸(n 번째)은 그 줄의 끝까지 넓게 쓴다.
-  const slot = (i) => ({ x: (i % cols) * gw, y: Math.floor(i / cols) * gh, w: i === n ? gw * (cols * rows - n) : gw, h: gh })
+  const slot = (i) => {
+    if (lay) {
+      if (i === n) return { x: lay.run.c * gw, y: lay.run.r * gh, w: lay.run.len * gw, h: gh }
+      const p = lay.at[cells[i].no]
+      return { x: p.col * gw, y: p.row * gh, w: gw, h: gh }
+    }
+    return { x: (i % cols) * gw, y: Math.floor(i / cols) * gh, w: i === n ? gw * (cols * rows - n) : gw, h: gh }
+  }
 
   // 칸은 벽을 덮는 큰 크기로 그려 두고, 날아갈 때 줄어들며 제자리에 앉는다.
   // (작게 그려서 늘리면 뒤집히고 날아가는 동안 글자가 깨진다. 크게 그려서 줄이면 언제나 또렷하다.)
@@ -166,7 +204,8 @@ function Intro({ elements, selectedNo, onPhase }) {
     const box = boxes[key]
     if (!box) return null
     const s = slot(i)
-    const k = Math.max(s.w / box.width, s.h / box.height) * 1.012 // 벽의 한 구역을 덮는 배율
+    // 표 짜임의 벽에서는 카드가 잘리지 않게 구역 안에 맞추고(남는 곳은 같은 색으로 번져 채운다), 그 밖에는 구역을 덮는다.
+    const k = lay && key !== 'logo' ? Math.min(s.w / box.width, s.h / box.height) : Math.max(s.w / box.width, s.h / box.height) * 1.012
     const W = box.width * k
     const H = box.height * k
     const cx = s.x + s.w / 2
@@ -182,9 +221,12 @@ function Intro({ elements, selectedNo, onPhase }) {
     if (phase === 'fly') {
       const dx = box.left + box.width / 2 - cx
       const dy = box.top + box.height / 2 - cy
-      return { ...base, transform: `translate(${dx}px, ${dy}px) scale(${1 / k})`, clipPath: `inset(${-48 * k}px)` }
+      // 줄어드는 것(scale)과 옮겨 가는 것(translate)을 따로 두어, 먼저 카드 크기로 줄고 나서 곧은 길로 제자리에 간다.
+      return { ...base, transform: 'none', translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px`, scale: String(1 / k), clipPath: `inset(${-8 * k}px)` }
     }
-    return { ...base, transform: 'perspective(1400px) rotateX(var(--rx, 0deg))', clipPath: `inset(${(H - s.h) / 2}px ${(W - s.w) / 2}px)` }
+    const spill = Math.max(s.w - W, s.h - H) / 2
+    if (spill > 0) base.boxShadow = `0 0 0 ${Math.ceil(spill + 2)}px var(--bg)`
+    return { ...base, transform: 'perspective(1400px) rotateX(var(--rx, 0deg))', translate: '0px 0px', scale: '1', clipPath: `inset(${(H - s.h) / 2}px ${(W - s.w) / 2}px)` }
   }
   const fontFor = (key, i, f) => { const g = geo(key, i); return g ? px(f, g.k) : undefined }
 
@@ -193,7 +235,7 @@ function Intro({ elements, selectedNo, onPhase }) {
   const pace = Math.min(1, 7 / Math.max(1, n))
 
   return (
-    <div className={`intro is-${phase}`} aria-hidden="true" style={{ '--rows': rows, '--pace': pace }}>
+    <div className={`intro is-${phase}${lay ? ' is-grid' : ''}`} aria-hidden="true" style={{ '--rows': rows, '--pace': pace }}>
       {cells.map((el, i) => (
         <div key={el.no} className={`intro-tile${el.no === selectedNo ? ' is-on' : ''}`} style={{ '--bg': el.bg, color: el.fg, ...styleFor(el.no, i) }}>
           <span className="pt-no" style={{ fontSize: boxes[el.no] && fontFor(el.no, i, boxes[el.no].fNo) }}>{el.no}</span>
@@ -209,6 +251,9 @@ function Intro({ elements, selectedNo, onPhase }) {
           <span className="intro-pain-label">{L.painNo(el.no)}</span>
           <span className="intro-pain-text">{el.pain}</span>
         </div>
+      ))}
+      {phase !== 'fly' && lay && lay.blanks.map((b, j) => (
+        <div key={`blank${b.r}-${b.c}`} className="intro-pain is-blank" style={{ left: b.c * gw, top: b.r * gh, width: gw + 1, height: gh + 1, '--i': n + 1 + j }} />
       ))}
       {phase !== 'fly' && (
         <div className="intro-pain intro-ask" style={cellFor(n)}>

@@ -582,3 +582,35 @@ body { background: #0E0E10; }
   .hd-note .hd-au .au { display: flex; }
   .hd-note .hd-au .au span { display: block; }
 }
+
+/* ── 여는 장면 3 (2026-12-13) — 덜 움직이고, 원소를 더 오래 본다 ──
+ *  ① 원소 벽이 다 뒤집힌 뒤 1초쯤 그대로 선다 (Intro.jsx 의 WALL_HOLD).
+ *  ② 날아갈 때는 기울지도 찌그러지지도 번쩍이지도 않는다. 넓은 화면에서는 벽이 주기율표와 같은 짜임이라,
+ *     벽 전체가 한 덩어리로 줄어들어 표 자리에 앉는다 (카드끼리 엇갈리지 않는다). */
+.intro.is-fly .intro-tile {
+  animation: none;
+  transition: scale .82s cubic-bezier(.7, 0, .16, 1), translate .82s cubic-bezier(.7, 0, .16, 1), clip-path .5s var(--out), opacity .18s ease-out, background .4s, border-radius .5s, box-shadow .4s;
+  transition-delay: 0s, 0s, 0s, 1.02s, 0s, .1s, 0s;
+}
+/* AI 칸은 원소 카드 아래로 지나가 로고에 앉는다 — 원소를 가리지 않는다 */
+.intro-tile { z-index: 1; }
+.intro-tile.intro-logo { z-index: 0; }
+.intro-pain { z-index: 2; }
+.intro.is-fly .intro-tile.intro-logo { transition-duration: .6s, .6s, .4s, .26s, .4s, .4s, .3s; transition-delay: 0s, 0s, 0s, .1s, 0s, 0s, 0s; }
+.intro.is-fly .intro-tile:nth-child(even) { animation: none; }
+.intro.is-fly .intro-tile::after { content: none; }
+.intro-fly .pt .pt-el { transition: opacity 0s 1.02s; }
+.intro-fly, .intro-done { --t0: .62s; }
+
+/* ── 상영 스크린: 기호가 먼저 ──
+ *  ① 원소 기호 ② 그 위로 불편 한 줄이 덮이고 줄이 그어진다 ③ 실제 화면. */
+.st-pain { background: #111; animation: st-cover .34s cubic-bezier(.7, 0, .2, 1) both; }
+@keyframes st-cover { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.stage.is-beat1 .st-pain { animation: st-cover .34s cubic-bezier(.7, 0, .2, 1) both; }
+.stage.is-beat2 .st-pain { animation: none; }
+.stage.is-beat1 { animation: none; }
+.st-pain-k { animation-delay: .2s; }
+.st-w i { animation-delay: calc(var(--w) * 55ms + .24s); }
+
+/* 표의 원소 기호: 칸이 큰 화면에서는 기호도 따라 커진다 (전에는 60px 에서 멈췄다) */
+.pt-sym { font-size: min(96px, 57cqw); }
