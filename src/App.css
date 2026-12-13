@@ -642,3 +642,10 @@ body { background: #0E0E10; }
   .intro-fly .hd { animation: after-land .5s var(--out) .5s both; }
 }
 @keyframes after-land { from { opacity: 0; translate: 0 8px; } }
+
+/* ── Au 79: 금색 ──
+ * 상영관(Im)의 밝은 노랑과 섞여 보이지 않게, 붉은 기가 도는 깊은 금색으로. 위는 밝고 아래는 짙게 얕게만 흐른다 (광택 효과는 없다). */
+.au { background: linear-gradient(168deg, #EDCD7C 0%, #D4A746 50%, #B4832A 100%); color: #2A1B05; box-shadow: inset 0 0.012em 0 rgba(255, 244, 214, .55), 0 0.07em 0 #6E4C12; }
+.hd-note .hd-au .au b { color: #2A1B05; }
+.hd-au:hover .au { box-shadow: inset 0 0.012em 0 rgba(255, 244, 214, .55), 0 calc(0.07em + 2px) 0 #6E4C12; }
+.hd-au:active .au { box-shadow: inset 0 0.012em 0 rgba(255, 244, 214, .55), 0 1px 0 #6E4C12; }
