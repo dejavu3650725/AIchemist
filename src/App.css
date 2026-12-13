@@ -389,3 +389,29 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .st-bar { position: absolute; left: 0; bottom: 0; z-index: 3; height: 3px; width: 100%; background: var(--accent); transform-origin: left; animation: st-bar linear both; }
 @keyframes st-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .stage *, .stage { animation: none !important; } }
+
+/* ── 어두운 화면 (2026-12-13) ─────────────────────────────
+ *  여는 장면이 걷히면 먹색 바탕에 밝은 글씨. 색은 여전히 원소 자신의 색만 쓴다 — 어두운 바탕에서 더 또렷하다.
+ *  --ink(글씨)와 --paper(바탕)를 맞바꾸고, '먹색 덩어리'로 쓰던 단추·로고는 밝은 덩어리로 바꾼다. */
+body { background: #0E0E10; }
+.portal-container { --paper: #0E0E10; --ink: #F5F3EC; --line: rgba(245, 243, 236, 0.17); --mute: #9C9A93; }
+.portal-container ::selection { background: #F5F3EC; color: #0E0E10; }
+.portal-container :is(.logo-ai, .btn-main, .intro-logo, .intro-ask) { background: #F5F3EC; color: #0E0E10; }
+.portal-container .intro-ask { border-color: #F5F3EC; }
+.portal-container :is(.logo-ai, .intro.is-fly .intro-logo) { box-shadow: 0 3px 0 #8f8d86; }
+.portal-container .hd-lang { background: transparent; color: var(--ink); }
+.portal-container .hd-lang:hover { background: #F5F3EC; color: #0E0E10; }
+.portal-container .btn-sub { background: transparent; }
+.portal-container .hero h1 em { box-shadow: 0 0 0 1.5px rgba(245, 243, 236, 0.3), 0 0.07em 0 #4a4a47; }
+/* 어두운 원소 칸(Ss·Pc·Ds·Ud)이 바탕에 묻히지 않게 — 테두리와 옆면을 밝은 쪽으로 뽑는다 */
+.portal-container :is(.pt-el, .intro-tile, .block, .panel-tile, .bond-chip) { --side: color-mix(in srgb, var(--bg) 58%, #9a9a9a); --rim: color-mix(in srgb, var(--bg) 72%, #ffffff); }
+.portal-container .pt-el { box-shadow: inset 0 0 0 1.5px var(--rim), 0 6px 0 var(--side); }
+.portal-container .pt-el:hover { box-shadow: inset 0 0 0 1.5px var(--rim), 0 8px 0 var(--side); }
+.portal-container :is(.pt-el:active, .pt-el.is-on) { box-shadow: inset 0 0 0 1.5px var(--rim), 0 2px 0 var(--side); }
+.portal-container .intro.is-fly .intro-tile.is-on { box-shadow: inset 0 0 0 1.5px var(--rim), 0 2px 0 var(--side); }
+.portal-container :is(.stage, .spec-bar) { box-shadow: 0 0 0 1px var(--line); }
+.portal-container .maker { background: #17171A; color: #F5F3EC; }
+.portal-container .pt-open { border-color: rgba(245, 243, 236, 0.3); color: rgba(245, 243, 236, 0.42); }
+.portal-container .pt-el.is-bond { outline-color: rgba(245, 243, 236, 0.6); }
+.portal-container .atom { color: var(--ink); }
+.portal-container .ft { background: #17171A; }

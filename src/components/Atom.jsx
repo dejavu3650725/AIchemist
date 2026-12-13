@@ -25,14 +25,14 @@ function Atom({ el }) {
       aria-label={L.atomLabel(el.name, el.no, shells.join(', '))}>
       {shells.map((count, s) => (
         <g key={s} className="atom-shell" style={{ '--t': `${14 + s * 10}s`, '--dir': s % 2 ? 'reverse' : 'normal', transformOrigin: `${c}px ${c}px` }}>
-          <circle cx={c} cy={c} r={radii[s]} fill="none" stroke="rgba(17,17,17,.22)" strokeWidth="1" />
+          <circle cx={c} cy={c} r={radii[s]} fill="none" stroke="currentColor" strokeOpacity=".28" strokeWidth="1" />
           {Array.from({ length: count }, (_, i) => {
             const a = (i / count) * Math.PI * 2 - Math.PI / 2
-            return <circle key={i} cx={c + radii[s] * Math.cos(a)} cy={c + radii[s] * Math.sin(a)} r="3.6" fill="#111" />
+            return <circle key={i} cx={c + radii[s] * Math.cos(a)} cy={c + radii[s] * Math.sin(a)} r="3.6" fill="currentColor" />
           })}
         </g>
       ))}
-      <circle cx={c} cy={c} r="14" fill={el.bg} stroke="rgba(17,17,17,.5)" strokeWidth="1" />
+      <circle cx={c} cy={c} r="14" fill={el.bg} stroke="currentColor" strokeOpacity=".55" strokeWidth="1" />
     </svg>
   )
 }
