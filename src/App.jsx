@@ -187,7 +187,9 @@ function App() {
       h1.style.fontSize = '100px'
       const wide = box.getBoundingClientRect().width
       if (!wide) { h1.style.fontSize = ''; return }
-      h1.style.fontSize = `${Math.min((h1.clientWidth / wide) * 100 * 0.97, 150).toFixed(1)}px`
+      // 낮은 화면(노트북)에서는 제목이 높이를 너무 차지하지 않게 한다. 그만큼 아래 상영 스크린이 커진다.
+      const low = window.innerWidth > 900 && window.innerHeight <= 820 ? window.innerHeight * 0.12 : 150
+      h1.style.fontSize = `${Math.min((h1.clientWidth / wide) * 100 * 0.97, 150, low).toFixed(1)}px`
       // 주기율표 칸 크기: 제목 아래 남은 높이를 재서, 표가 한 화면에 들어오는 크기로 정한다.
       const hero = h1.closest('.hero')
       const lab = hero.querySelector('.lab')
@@ -196,10 +198,13 @@ function App() {
         const top = lab.getBoundingClientRect().top + window.scrollY
         // 주기가 늘면 그 줄 수로 나눈다. 칸이 84px 보다 작아지지는 않게 하고, 그 뒤로는 표가 화면 아래로 이어진다.
         const R = Math.max(3, table.rows)
+        // 상영 스크린이 쓸 수 있는 높이: 표가 시작하는 곳부터 화면 아래까지
+        hero.style.setProperty('--room', `${Math.round(window.innerHeight - top)}px`)
         const room = window.innerHeight - top - heads.offsetHeight - 12 - 42 - R * 18 - 12
         hero.style.setProperty('--tile', `${Math.max(84, Math.min(210, Math.floor(room / R)))}px`)
       } else {
         hero.style.removeProperty('--tile')
+        hero.style.removeProperty('--room')
       }
     }
     fit()
