@@ -125,19 +125,19 @@ function Intro({ elements, selectedNo, onPhase }) {
     const turn = () => {
       if (over) return
       setPhase('turn')
-      timers.push(setTimeout(() => requestAnimationFrame(fly), 760))
+      timers.push(setTimeout(() => requestAnimationFrame(fly), Math.round(70 * Math.min(1, 7 / Math.max(1, cells.length)) * (cells.length + 1) + 470)))
     }
     const fly = () => {
       if (over) return
       setBoxes(measure(cells)) // 글꼴이 들어온 뒤의 진짜 자리
       setPhase('fly')
       onPhase('fly')
-      timers.push(setTimeout(finish, 1450))
+      timers.push(setTimeout(finish, 1800))
     }
     // 글꼴이 들어와 자리가 정해진 뒤에 날린다 (너무 오래 기다리지는 않는다).
     const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
-    const hold = new Promise((resolve) => { timers.push(setTimeout(resolve, 1600)) })
-    const cap = new Promise((resolve) => { timers.push(setTimeout(resolve, 2400)) })
+    const hold = new Promise((resolve) => { timers.push(setTimeout(resolve, 1150)) })
+    const cap = new Promise((resolve) => { timers.push(setTimeout(resolve, 2000)) })
     Promise.race([Promise.all([ready, hold]), cap]).then(turn)
 
     window.addEventListener('pointerdown', finish)
@@ -164,14 +164,14 @@ function Intro({ elements, selectedNo, onPhase }) {
     const box = boxes[key]
     if (!box) return { display: 'none' }
     const base = { left: box.left, top: box.top, width: box.width, height: box.height, padding: box.pad, '--i': i }
-    if (phase === 'fly') return { ...base, transform: 'none', clipPath: 'inset(-4px -4px -12px -4px)' }
+    if (phase === 'fly') return { ...base, transform: 'none', clipPath: 'inset(-48px)' }
     const s = slot(i)
     const cover = Math.max(s.w / box.width, s.h / box.height) * 1.012
     const dx = s.x + s.w / 2 - (box.left + box.width / 2)
     const dy = s.y + s.h / 2 - (box.top + box.height / 2)
     const cutX = (box.width - s.w / cover) / 2
     const cutY = (box.height - s.h / cover) / 2
-    return { ...base, transform: `translate(${dx}px, ${dy}px) scale(${cover})`, clipPath: `inset(${cutY}px ${cutX}px)` }
+    return { ...base, transform: `translate(${dx}px, ${dy}px) scale(${cover}) perspective(${Math.round(1400 / cover)}px) rotateX(var(--rx, 0deg))`, clipPath: `inset(${cutY}px ${cutX}px)` }
   }
 
   const cellFor = (i) => { const s = slot(i); return { left: s.x, top: s.y, width: s.w + 1, height: s.h + 1, '--i': i } }
