@@ -661,3 +661,20 @@ body { background: #0E0E10; }
 /* 상영 스크린의 큰 기호: 왼쪽 아래 재생 단추에 글자 밑동이 가리지 않게 단추 위로 올린다 */
 .st-sym-g { font-size: calc(31 * var(--u)); bottom: max(calc(8.5 * var(--u)), 44px); }
 .st-ring { bottom: calc(max(calc(8.5 * var(--u)), 44px) + 3.35 * var(--u)); }
+
+/* ── 여는 장면 6 — 좁은 화면(2열 벽) ──
+ *  벽과 표의 짜임이 달라 곧은 길로 가면 카드끼리 지나친다. 좁은 화면에서는 날아가지 않는다:
+ *  벽의 카드는 번호 순서대로 제자리에서 넘어가 사라지고, 그 뒤로 표의 카드가 같은 순서로 눌리며 나타난다. */
+.intro:not(.is-grid).is-fly .intro-tile, .intro:not(.is-grid).is-fly .intro-tile.intro-logo {
+  border-radius: 0; box-shadow: none; opacity: 1; transition: none;
+  animation: tile-out .26s cubic-bezier(.55, 0, .9, .35) both; animation-delay: calc(var(--i) * 45ms * var(--pace, 1));
+}
+.intro:not(.is-grid).is-fly .intro-tile.is-on:not(.intro-logo) { animation-name: tile-out; animation-duration: .26s; animation-timing-function: cubic-bezier(.55, 0, .9, .35); }
+@keyframes tile-out { 0% { --rx: 0deg; opacity: 1; } 99% { opacity: 1; } 100% { --rx: 89deg; opacity: 0; } }
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .intro-fly .pt .pt-el { opacity: 1; transition: none; animation: card-in .42s var(--snap) both; animation-delay: calc(var(--d, .3s) + .12s); }
+  .intro-fly .pt .pt-el.is-on { animation: tile-hit .5s var(--snap) both, card-fade .16s ease-out both; animation-delay: calc(var(--d, .3s) + .12s); }
+}
+@keyframes card-in { from { opacity: 0; transform: translateY(-10px) scale(1.08); } }
+@keyframes card-fade { from { opacity: 0; } }
+.intro:not(.is-grid).is-fly .intro-logo span { scale: .42; transition: none; }

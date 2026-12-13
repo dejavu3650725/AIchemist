@@ -233,7 +233,9 @@ function Intro({ elements, placed = [], selectedNo, onPhase }) {
     const pad = String(box.pad || '0px').split(' ').map((v) => px(v, k)).join(' ')
     const here = lay && key !== 'logo' ? lay.at[key] : null
     const base = { left: cx - W / 2, top: cy - H / 2, width: W, height: H, padding: pad, '--i': ord(key === 'logo' ? 'ask' : i), '--k': k, '--row': here ? here.row : 0, '--col': here ? here.col : i % cols }
-    if (phase === 'fly') {
+    // 좁은 화면(2열 벽)은 벽과 표의 짜임이 달라, 곧은 길로 가면 카드끼리 지나친다 (벽의 둘째 줄이 표의 첫 줄 자리에 서 있다).
+    // 그래서 좁은 화면에서는 날아가지 않는다 — 벽의 카드는 제자리에서 넘어가 사라지고, 표의 카드가 차례로 눌리며 나타난다 (App.css).
+    if (phase === 'fly' && lay) {
       const dx = box.left + box.width / 2 - cx
       const dy = box.top + box.height / 2 - cy
       // 줄어드는 것(scale)과 옮겨 가는 것(translate)을 따로 두어, 먼저 카드 크기로 줄고 나서 곧은 길로 제자리에 간다.
