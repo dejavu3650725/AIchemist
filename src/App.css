@@ -614,3 +614,31 @@ body { background: #0E0E10; }
 
 /* 표의 원소 기호: 칸이 큰 화면에서는 기호도 따라 커진다 (전에는 60px 에서 멈췄다) */
 .pt-sym { font-size: min(96px, 57cqw); }
+
+/* ── 여는 장면 4 (2026-12-13) — 마무리 ──
+ *  · 뒤집히는 차례는 표를 읽는 순서(주기별). 표의 빈자리는 벽에서도 점선 빈칸으로 보인다.
+ *  · 카드가 앉으면 자판 키처럼 한 번 눌렸다 올라온다 (주기 → 족 순서로). 고른 원소는 눌린 채로 남는다 — 진짜 칸과 같은 모습.
+ *  · 표의 머리·주기 표시·성질 칸은 카드가 앉은 뒤에 차례로 나온다. */
+.intro-slot { position: absolute; z-index: 0; box-sizing: border-box; pointer-events: none; }
+.intro-slot::before { content: ''; position: absolute; inset: clamp(8px, 1.4vw, 18px); border: 1.5px dashed rgba(245, 243, 236, .3); border-radius: clamp(8px, 1.2vw, 16px); opacity: 0; transition: opacity .4s ease .5s; }
+.intro.is-turn .intro-slot::before { opacity: 1; }
+.intro.is-fly .intro-slot::before { opacity: 0; transition: opacity .2s ease; }
+.intro.is-fly .intro-tile:not(.intro-logo) { animation: intro-press .34s cubic-bezier(.3, 0, .3, 1) both; animation-delay: calc(.8s + var(--row, 0) * 70ms + var(--col, 0) * 28ms); }
+.intro.is-fly .intro-tile.is-on:not(.intro-logo) { animation-name: intro-press-on; animation-duration: .2s; animation-timing-function: var(--out); }
+@keyframes intro-press {
+  0%, 100% { transform: none; }
+  42% { transform: translateY(calc(4px * var(--k, 1))); box-shadow: inset 0 0 0 calc(1.5px * var(--k, 1)) var(--rim, transparent), 0 calc(2px * var(--k, 1)) 0 var(--side); }
+}
+@keyframes intro-press-on { 0% { transform: none; } 100% { transform: translateY(calc(4px * var(--k, 1))); } }
+.intro.is-fly .intro-tile { transition-delay: 0s, 0s, 0s, 1.5s, 0s, .1s, 0s; }
+.intro.is-fly .intro-tile.intro-logo { transition-duration: .5s, .5s, .3s, .12s, .3s, .3s, .2s; transition-delay: 0s; }
+.intro-fly .pt .pt-el { transition: opacity 0s 1.5s; }
+/* 고른 칸의 '눌림' 동작은 가려져 있는 동안 미리 끝내 둔다 — 바꿔 설 때 다시 튀지 않게 */
+.intro-fly .pt .pt-el.is-on { animation: tile-hit .5s var(--snap) both; }
+.intro-fly, .intro-done { --t0: .92s; }
+@media (prefers-reduced-motion: no-preference) {
+  .intro-fly :is(.pt-heads, .pt-period, .pt-open, .pt-key) { animation: after-land .5s var(--out) .78s both; }
+  .intro-fly .lab-side { animation: after-land .55s var(--out) .88s both; }
+  .intro-fly .hd { animation: after-land .5s var(--out) .5s both; }
+}
+@keyframes after-land { from { opacity: 0; translate: 0 8px; } }
