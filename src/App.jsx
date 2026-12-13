@@ -76,6 +76,7 @@ function App() {
 
   // 고른 원소. 처음에는 가장 최근에 만든 원소를 펼쳐 둔다.
   const [pickedNo, setPickedNo] = useState(null)
+  const reloadSeen = useRef(false)
   // 주소 끝의 기호(#Ds)로 들어오면 그 원소를 펼친다. 원소를 고르면 주소도 따라 바뀌어 그대로 공유할 수 있다.
   useEffect(() => {
     const fromHash = () => {
@@ -83,7 +84,13 @@ function App() {
       const hit = sym && elements.find((el) => el.sym.toLowerCase() === sym)
       if (hit) setPickedNo(hit.no)
     }
-    fromHash()
+    // 새로 고침이면 전에 눌러 둔 원소(#Fw 등)가 주소에 남아 있어도 처음(가장 최근 원소)부터 상영한다.
+    // 공유받은 링크로 처음 들어온 경우에는 그 원소를 펼친다.
+    const nav = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null
+    if (nav && nav.type === 'reload' && window.location.hash && !reloadSeen.current) {
+      if (window.history && window.history.replaceState) window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    } else fromHash()
+    reloadSeen.current = true
     window.addEventListener('hashchange', fromHash)
     return () => window.removeEventListener('hashchange', fromHash)
   }, [elements])
