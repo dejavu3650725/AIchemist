@@ -104,7 +104,7 @@ function Intro({ elements, selectedNo, onPhase }) {
     const turn = () => {
       if (over) return
       setPhase('turn')
-      timers.push(setTimeout(() => requestAnimationFrame(fly), 980))
+      timers.push(setTimeout(() => requestAnimationFrame(fly), 760))
     }
     const fly = () => {
       if (over) return

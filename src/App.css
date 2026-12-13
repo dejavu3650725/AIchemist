@@ -415,3 +415,61 @@ body { background: #0E0E10; }
 .portal-container .pt-el.is-bond { outline-color: rgba(245, 243, 236, 0.6); }
 .portal-container .atom { color: var(--ink); }
 .portal-container .ft { background: #17171A; }
+
+/* ── 움직임 다듬기 (2026-12-13) ─────────────────────────────
+ *  원칙: 들어올 때는 빠르게 튀어나와 끝에서 멈춘다(expo-out), 부딪히는 순간에는 반응이 있다(넘침 · 고리 · 흔들림),
+ *        여럿이 움직일 때는 차례가 있다(stagger). 느리게 스르륵 나타나는 것은 쓰지 않는다. */
+:root { --out: cubic-bezier(0.16, 1, 0.3, 1); --snap: cubic-bezier(0.2, 1.5, 0.35, 1); --inout: cubic-bezier(0.8, 0, 0.15, 1); }
+
+/* 상영 스크린 ① 불편 — 낱말이 가림막 아래에서 튀어 오른다 */
+.st-pain-k { animation: st-up .35s var(--out) both; }
+.st-pain-t { position: relative; display: block; animation: none; }
+.st-pain-t span { background: none; animation: none; }
+.st-w { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .26em .1em 0; }
+.st-w i { display: inline-block; font-style: normal; transform: translateY(115%) rotate(6deg); transform-origin: 0 100%; animation: st-word .5s var(--out) forwards; animation-delay: calc(var(--w) * 55ms + .06s); }
+@keyframes st-word { to { transform: none; } }
+.st-w { position: relative; }
+.st-w::after { content: ''; position: absolute; left: 0; right: 0; top: 52%; height: .1em; background: var(--accent); transform: scaleX(0); transform-origin: left; animation: st-strike2 .13s linear forwards; animation-delay: calc(.82s + var(--w) * 70ms); }
+.st-w:last-of-type::after { right: .26em; }
+@keyframes st-strike2 { to { transform: scaleX(1); } }
+.stage.is-beat1 .st-pain, .stage.is-beat2 .st-pain { animation: st-out .22s cubic-bezier(.7, 0, 1, .4) forwards; }
+@keyframes st-out { to { opacity: 0; transform: scale(.94); } }
+
+/* ② 원소 — 색이 한 점에서 번져 화면을 덮고, 기호가 멀리서 날아와 꽂힌다. 꽂히는 순간 고리가 퍼지고 화면이 한 번 흔들린다 */
+.st-sym { animation: st-burst .44s var(--out) both; }
+@keyframes st-burst { from { clip-path: circle(0% at 14% 86%); } to { clip-path: circle(150% at 14% 86%); } }
+.st-sym-g { animation: st-slam .46s cubic-bezier(.2, 1.35, .35, 1) .06s both; }
+@keyframes st-slam { 0% { transform: scale(2.6) rotate(-7deg); opacity: 0; filter: blur(10px); } 45% { opacity: 1; filter: blur(0); } 100% { transform: none; opacity: 1; filter: blur(0); } }
+.st-ring { position: absolute; left: 14%; bottom: 14%; width: 20cqw; height: 20cqw; margin: 0 0 -10cqw -10cqw; border-radius: 50%; border: .5cqw solid currentColor; opacity: 0; animation: st-ring .55s var(--out) .3s both; }
+@keyframes st-ring { 0% { transform: scale(.3); opacity: .7; } 100% { transform: scale(3.4); opacity: 0; } }
+.stage.is-beat1 { animation: st-shake .3s linear .32s; }
+@keyframes st-shake { 0%, 100% { transform: none; } 20% { transform: translate(-0.5%, .7%); } 45% { transform: translate(.45%, -.5%); } 70% { transform: translate(-.25%, .3%); } }
+
+/* ③ 실제 화면 — 기울어진 카드로 날아와 화면에 딱 붙는다 */
+.st-shot { background: none; animation: st-card .62s var(--out) both; transform-origin: 80% 70%; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7); }
+@keyframes st-card { 0% { transform: translate(46%, 30%) rotate(11deg) scale(.62); border-radius: 18px; opacity: 0; } 18% { opacity: 1; } 100% { transform: none; border-radius: 0; opacity: 1; } }
+.st-shot img { animation: st-zoom 6.5s var(--out) both; }
+@keyframes st-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+
+/* 스크린이 넘어갈 때 주기율표의 그 칸이 눌리며 튄다 */
+.intro-done .pt-el.is-on { animation: tile-hit .5s var(--snap) both; }
+@keyframes tile-hit { 0% { transform: translateY(-10px) scale(1.09); } 100% { transform: translateY(4px) scale(1); } }
+
+/* 옆 설명 — 한 덩어리로 스르륵이 아니라, 제목 · 설명 · 단추 · 성질이 차례로 올라온다 */
+.panel-card { animation: none; }
+.panel-head, .panel-desc, .panel-actions, .panel-more { animation: p-rise .55s var(--out) both; }
+.panel-desc { animation-delay: .06s; } .panel-actions { animation-delay: .12s; } .panel-more { animation-delay: .18s; }
+@keyframes p-rise { from { opacity: 0; transform: translateY(18px); } }
+.panel-tile { animation: tile-pop .5s var(--snap) both; }
+@keyframes tile-pop { from { transform: scale(.4) rotate(-14deg); opacity: 0; } }
+.sheet > div { animation: p-rise .5s var(--out) both; animation-delay: calc(.2s + var(--n, 0) * 45ms); }
+.sheet > div:nth-child(2) { --n: 1; } .sheet > div:nth-child(3) { --n: 2; } .sheet > div:nth-child(4) { --n: 3; } .sheet > div:nth-child(5) { --n: 4; }
+.spec-bar i { transform-origin: center; animation: spec-in .5s var(--snap) both; animation-delay: .45s; }
+@keyframes spec-in { from { transform: scaleY(0); } }
+
+/* 여는 장면 — 불편이 더 빠르게 차오르고, 걷힐 때는 칼같이, 날아가 앉을 때는 살짝 넘쳤다 제자리 */
+.intro-pain > span { animation: pain-in2 .55s var(--out) both; animation-delay: calc(var(--i) * 48ms + .04s); }
+@keyframes pain-in2 { from { opacity: 0; transform: translateY(42px); } }
+.intro-pain { transition: clip-path .4s var(--inout); transition-delay: calc(var(--i) * 40ms); }
+.intro.is-fly .intro-tile { transition: transform .74s cubic-bezier(.3, 1.18, .35, 1), clip-path .6s var(--out), opacity .2s ease-out, background .4s, border-radius .45s, box-shadow .4s; transition-delay: calc(var(--i) * 46ms), calc(var(--i) * 46ms), 1.1s, 0s, .15s, .45s; }
+@media (prefers-reduced-motion: reduce) { .stage, .stage *, .panel-head, .panel-desc, .panel-actions, .panel-more, .panel-tile, .sheet > div, .spec-bar i, .pt-el.is-on { animation: none !important; } .st-w i { transform: none; } }
