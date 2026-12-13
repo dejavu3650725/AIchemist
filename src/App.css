@@ -635,11 +635,11 @@ body { background: #0E0E10; }
 .intro-fly .pt .pt-el { transition: opacity 0s 1.5s; }
 /* 고른 칸의 '눌림' 동작은 가려져 있는 동안 미리 끝내 둔다 — 바꿔 설 때 다시 튀지 않게 */
 .intro-fly .pt .pt-el.is-on { animation: tile-hit .5s var(--snap) both; }
-.intro-fly, .intro-done { --t0: .92s; }
+.intro-fly, .intro-done { --t0: .76s; }
 @media (prefers-reduced-motion: no-preference) {
-  .intro-fly :is(.pt-heads, .pt-period, .pt-open, .pt-key) { animation: after-land .5s var(--out) .78s both; }
-  .intro-fly .lab-side { animation: after-land .55s var(--out) .88s both; }
-  .intro-fly .hd { animation: after-land .5s var(--out) .5s both; }
+  .intro-fly :is(.pt-heads, .pt-period, .pt-open, .pt-key) { animation: after-land .5s var(--out) .62s both; }
+  .intro-fly .lab-side { animation: after-land .55s var(--out) .7s both; }
+  .intro-fly .hd { animation: after-land .5s var(--out) .34s both; }
 }
 @keyframes after-land { from { opacity: 0; translate: 0 8px; } }
 
@@ -649,3 +649,15 @@ body { background: #0E0E10; }
 .hd-note .hd-au .au b { color: #2A1B05; }
 .hd-au:hover .au { box-shadow: inset 0 0.012em 0 rgba(255, 244, 214, .55), 0 calc(0.07em + 2px) 0 #6E4C12; }
 .hd-au:active .au { box-shadow: inset 0 0.012em 0 rgba(255, 244, 214, .55), 0 1px 0 #6E4C12; }
+
+/* ── 여는 장면 5 — 배치 ──
+ *  · AI 는 원소 카드 한 장 크기로 선다 (전에는 세 칸짜리 띠에 가장 크게 떠서 원소보다 먼저 보였다).
+ *  · 불편 벽의 물음은 그 벽의 제목이다 — 띠에 맞게 크게 쓴다. */
+.intro.is-grid .intro-logo span { scale: .58; }
+.intro.is-grid.is-fly .intro-logo span { scale: 1; }
+.intro.is-grid .intro-ask { justify-content: center; padding-left: clamp(20px, 3vw, 48px); }
+.intro.is-grid .intro-ask .intro-pain-text { font-size: clamp(24px, min(4.1vw, calc(100svh / var(--rows, 3) * .23)), 68px); line-height: 1.18; letter-spacing: -.055em; }
+
+/* 상영 스크린의 큰 기호: 왼쪽 아래 재생 단추에 글자 밑동이 가리지 않게 단추 위로 올린다 */
+.st-sym-g { font-size: calc(31 * var(--u)); bottom: max(calc(8.5 * var(--u)), 44px); }
+.st-ring { bottom: calc(max(calc(8.5 * var(--u)), 44px) + 3.35 * var(--u)); }

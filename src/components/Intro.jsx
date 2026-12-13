@@ -200,8 +200,10 @@ function Intro({ elements, placed = [], selectedNo, onPhase }) {
   const gw = view.w / (lay ? 4 : cols)
   const gh = view.h / rows
   // i 번째 칸의 자리. 물음 칸(n 번째)은 그 줄의 끝까지 넓게 쓴다.
-  const slot = (i) => {
+  const slot = (i, key) => {
     if (lay) {
+      // AI 칸은 물음 띠의 첫 칸 하나만 쓴다 — 원소 카드와 같은 크기로 선다 (나머지는 점선 빈칸).
+      if (key === 'logo') return { x: lay.run.c * gw, y: lay.run.r * gh, w: gw, h: gh }
       if (i === n) return { x: lay.run.c * gw, y: lay.run.r * gh, w: lay.run.len * gw, h: gh }
       const p = lay.at[cells[i].no]
       return { x: p.col * gw, y: p.row * gh, w: gw, h: gh }
@@ -215,7 +217,7 @@ function Intro({ elements, placed = [], selectedNo, onPhase }) {
   const geo = (key, i) => {
     const box = boxes[key]
     if (!box) return null
-    const s = slot(i)
+    const s = slot(i, key)
     // 표 짜임의 벽에서는 카드가 잘리지 않게 구역 안에 맞추고(남는 곳은 같은 색으로 번져 채운다), 그 밖에는 구역을 덮는다.
     const k = lay && key !== 'logo' ? Math.min(s.w / box.width, s.h / box.height) : Math.max(s.w / box.width, s.h / box.height) * 1.012
     const W = box.width * k
@@ -248,7 +250,7 @@ function Intro({ elements, placed = [], selectedNo, onPhase }) {
   return (
     <div className={`intro is-${phase}${lay ? ' is-grid' : ''}`} aria-hidden="true" style={{ '--rows': rows, '--pace': pace }}>
       {/* 표의 빈자리: 원소 벽에서도 빈칸으로 보이게 점선 테두리만 둔다 */}
-      {lay && lay.blanks.map((b) => (
+      {lay && [...lay.blanks, ...Array.from({ length: lay.run.len - 1 }, (_, j) => ({ r: lay.run.r, c: lay.run.c + 1 + j }))].map((b) => (
         <i key={`slot${b.r}-${b.c}`} className="intro-slot" style={{ left: b.c * gw, top: b.r * gh, width: gw, height: gh }} />
       ))}
       {cells.map((el, i) => (
