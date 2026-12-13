@@ -239,6 +239,7 @@ function App() {
                 total={order.length}
                 playing={playing && introPhase === 'done'}
                 onToggle={() => setPlaying((v) => !v)}
+                live={introPhase === 'done'}
                 partners={selected && selected.el.bond ? elements.filter((x) => selected.el.bond.with.includes(x.sym)) : []}
                 onSelect={pick}
                 canManage={isAdmin}

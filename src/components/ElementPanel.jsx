@@ -6,7 +6,7 @@ import Spectrum from './Spectrum'
 import { useL } from '../i18n'
 
 // 원소의 성질: 주기율표에서 고른 원소 하나를 펼쳐 보여 준다.
-function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onEdit, onDelete, index = 0, total = 1, playing = false, onToggle }) {
+function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onEdit, onDelete, index = 0, total = 1, playing = false, onToggle, live = true }) {
   const L = useL()
   if (!el) return null
   const group = FAMILIES.findIndex((f) => f.id === el.family) + 1
@@ -19,7 +19,7 @@ function ElementPanel({ el, period, isNewest, partners, onSelect, canManage, onE
     <aside className="panel" aria-live="polite">
       <p className="panel-label">{playing ? L.playing : isNewest ? L.newest : L.picked}</p>
       <div className="panel-card" key={el.no}>
-        <div className="panel-img"><Stage el={el} index={index} total={total} playing={playing} onToggle={onToggle} /></div>
+        <div className="panel-img"><Stage el={el} index={index} total={total} playing={playing} onToggle={onToggle} live={live} /></div>
         <div className="panel-body">
           <div className="panel-head">
             <span className="panel-tile" style={{ '--bg': el.bg, color: el.fg }}>

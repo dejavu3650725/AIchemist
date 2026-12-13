@@ -9,17 +9,17 @@ import { useL } from '../i18n'
 export const STAGE_MS = 7200
 const BEAT = [1700, 2900] // ② 가 시작하는 때, ③ 이 시작하는 때
 
-function Stage({ el, index, total, playing, onToggle }) {
+function Stage({ el, index, total, playing, onToggle, live = true }) {
   const L = useL()
   const [beat, setBeat] = useState(0)
   useEffect(() => {
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (still) { setBeat(2); return undefined }
+    if (still || !live) { setBeat(2); return undefined } // 여는 장면이 끝난 뒤에 첫 상영을 시작한다
     setBeat(0)
     const a = setTimeout(() => setBeat(1), BEAT[0])
     const b = setTimeout(() => setBeat(2), BEAT[1])
     return () => { clearTimeout(a); clearTimeout(b) }
-  }, [el.no])
+  }, [el.no, live])
   const accent = (el.spectrum && el.spectrum[0]) || '#fff'
   return (
     <div className={`stage is-beat${beat}`} style={{ '--bg': el.bg, '--fg': el.fg, '--accent': accent }}>
