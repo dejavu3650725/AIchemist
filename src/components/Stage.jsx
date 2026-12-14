@@ -7,8 +7,8 @@ import { useL } from '../i18n'
 //  ① 원소 기호가 크게 찍히고, 하는 일이 한 동작으로 지나간다  ② 그 원소가 지운 불편 한 줄이 뜨고 줄이 그어진다  ③ 실제 화면이 들어와 천천히 다가온다
 // 여는 장면 동안과 첫 화면에서는 ① 에 서 있는다 — 처음 보이는 것은 영상이 아니라 원소 기호다.
 // 저절로 다음 원소로 넘어간다(App 의 autoplay). 누르면 멈추고, 다시 누르면 이어서 튼다.
-export const STAGE_MS = 6200
-const BEAT = [1500, 3050] // ② 가 시작하는 때, ③ 이 시작하는 때
+export const STAGE_MS = 7000
+const BEAT = [1800, 3700] // ② 가 시작하는 때, ③ 이 시작하는 때
 
 function Stage({ el, index, total, playing, onToggle, live = true }) {
   const L = useL()
