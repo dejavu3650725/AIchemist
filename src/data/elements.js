@@ -96,10 +96,10 @@ export const CORE_ELEMENTS = [
     spectrum: ['#FF4A1C'],
     bond: { with: ['Im'], note: 'Infomotion 연수를 함께 이룹니다.' },
     desc: '자료를 넣으면 영상을 만드는 프롬프트가 나와요. 고르고, 적고, 복사해서 붙여요.',
-    url: 'https://informotion-helper.vercel.app/', img: '/elements/ih.jpg',
+    url: 'https://infomotion-helper.vercel.app/', img: '/elements/ih.jpg',
     bg: '#F2EFE8', fg: '#1c1c1c', symStyle: clip('linear-gradient(90deg, #17171C 0 36%, #FF4A1C 36%)'),
     en: { name: 'Infomotion Helper', short: 'Helper', pain: 'I want to make a video but don’t know what to ask for.', desc: 'Put in your material and get a prompt that makes the video. Choose, write, copy, paste.', note: 'Together they make up the Infomotion course.' },
-    hosts: ['informotion-helper.vercel.app'], words: ['헬퍼', '연수도우미'],
+    hosts: ['infomotion-helper.vercel.app'], words: ['헬퍼', '연수도우미'],
   },
   {
     no: 7, sym: 'Im', name: 'Infomotion 상영관', short: '상영관', family: '표현', made: '2026.12',
